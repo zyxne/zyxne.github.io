@@ -1135,6 +1135,32 @@ html[data-zxmotion="on"] .zx-bench-card.zx-press {
   filter: brightness(1.02);
 }
 
+/* ── Pro 계정: 업그레이드 CTA 는 어떤 경우에도 감춘다 ──────────────────────────
+   기본 문서에 `#zxpCta{display:block}` (ID 규칙) 이 있어서 [hidden] 의
+   UA 기본값(display:none)을 이긴다 → Pro 인데도 버튼이 남아 있었다.
+   ID + [hidden] (특이도 1-1-0) + !important 로 확실히 덮는다.
+   Free 계정에서는 [hidden] 이 없으니 그대로 보인다. */
+#zxpCta[hidden],
+#spPagePro .zxp-cta[hidden],
+#spPagePro .zxp-buy[hidden],
+#zxPlanNote[hidden],
+#spPagePro [data-pro-lock][hidden],
+#zxProSheetCta[hidden] {
+  display: none !important;
+}
+
+/* ── 확인 대화상자의 대상 표시(#cfmTarget) ────────────────────────────────
+   로그아웃·탈퇴 확인에서 계정 이메일이 입력란처럼 보이던 테두리/배경 상자를
+   없애고 plain 텍스트로 보여 준다. (사용자 요청: "테두리 없애줘") */
+#confirmModal #cfmTarget,
+#cfmTarget.cfm-target {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+  border-radius: 0 !important;
+}
+
 </style>
 <style id="zxFreeAd">
 /* ==========================================================================
@@ -2733,7 +2759,14 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     function bindSwell() {
       DOC.addEventListener('pointerdown', function (e) {
         if (!motionOn()) { release(); return; }
-        var t = e.target && e.target.closest ? e.target.closest(SWELL) : null;
+        /* 드롭다운(.sd-menu)의 항목을 누를 때는 탄성을 걸지 않는다.
+           항목이 .sp-row 안에 있어서 closest('.sp-row') 가 그 행 전체에
+           scale(.86) 을 걸고, 그 순간 행이 스태킹 컨텍스트가 되어
+           바로 아래 「지금 갱신」 행이 메뉴를 덮는다 → 손가락의 click 이
+           항목이 아니라 그 아래 행으로 가서 「갱신 주기」가 안 바뀌었다. */
+        var el = e.target;
+        if (el && el.closest && el.closest('.sd-menu')) { release(); return; }
+        var t = el && el.closest ? el.closest(SWELL) : null;
         if (!t) return;
         if (t.disabled || t.getAttribute('aria-disabled') === 'true') return;
         pressAt = Date.now();
@@ -3679,6 +3712,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function buildMenu() {
     if (!menu || menu.getAttribute('data-built') === '1') return;
     menu.innerHTML = '';
+    menu.setAttribute('data-hover', '0');   /* 항목을 새로 만들었으니 hover 연결도 다시 */
     var i = DOC.createElement('i');
     i.className = 'sd-hl';
     i.id = 'hsHl';
@@ -3693,6 +3727,9 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       o.setAttribute('data-value', k);
       o.setAttribute('data-c', COLORS[k]);
       o.setAttribute('aria-selected', k === sortKey ? 'true' : 'false');
+      /* 점 색은 data-c 만으로는 칠해지지 않는다 — 앱의 .sd 컨트롤러가
+         --c 를 넣어 주는데(#marketFilter 등) 이 드롭다운은 그 목록에 없다. */
+      o.style.setProperty('--c', COLORS[k]);
       o.innerHTML = '<i class="sd-dot"></i><b>' + t(k) + '</b>' +
         '<svg class="sd-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" ' +
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -3718,6 +3755,80 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }
   }
 
+  /* ------------------------------------------------ 열린 상태 그리기
+     기본 CSS 의 .sd-opt{opacity:0} / .sd-hl{opacity:0} 은 앱의 .sd
+     애니메이션 컨트롤러가 열 때 하나하나 풀어 주는 값이다. 그 컨트롤러는
+     #marketFilter · #marketSelect 같은 목록만 다루므로, 이 드롭다운은
+     예전에 높이만 열려 속이 전부 투명(빈 검은 상자)이었다.
+     여기서 .sd-opt · .sd-hl · 체크 표시를 직접 보이는 상태로 맞춘다. */
+  function rowH() {
+    var first = menu && menu.querySelector('.sd-opt');
+    return (first && first.offsetHeight) || 38;
+  }
+
+  function paintOpen() {
+    if (!menu) return;
+    var opts = menu.querySelectorAll('.sd-opt');
+    var h = rowH();
+    var sel = -1;
+    Array.prototype.forEach.call(opts, function (o, i) {
+      o.style.opacity = '1';
+      o.style.transform = 'translateY(0px)';
+      var on = o.getAttribute('aria-selected') === 'true';
+      if (on) sel = i;
+      var path = o.querySelector('.sd-tick path');
+      if (path) path.style.strokeDashoffset = on ? '0' : '22';
+    });
+    moveHl(sel < 0 ? 0 : sel, false);
+  }
+
+  function paintClosed() {
+    if (!menu) return;
+    Array.prototype.forEach.call(menu.querySelectorAll('.sd-opt'), function (o) {
+      o.style.opacity = '0';
+      o.style.transform = '';
+    });
+    if (hl) { hl.style.opacity = '0'; }
+  }
+
+  function moveHl(idx, instant) {
+    if (!hl) return;
+    var opts = menu.querySelectorAll('.sd-opt');
+    if (!opts.length) return;
+    if (idx < 0 || idx >= opts.length) idx = 0;
+    var h = opts[0].offsetHeight || 38;
+    hl.style.height = h + 'px';
+    hl.style.transform = 'translateY(' + (6 + idx * h) + 'px)';
+    hl.style.opacity = '1';
+    hl.style.transition = instant ? 'none' : '';
+  }
+
+  function bindHover() {
+    if (!menu || menu.getAttribute('data-hover') === '1') return;
+    var opts = menu.querySelectorAll('.sd-opt');
+    Array.prototype.forEach.call(opts, function (o, i) {
+      o.addEventListener('pointerenter', function () {
+        if (sd && sd.classList.contains('is-open')) moveHl(i, false);
+      });
+    });
+    menu.setAttribute('data-hover', '1');
+  }
+
+  /* 메뉴 밖으로 포인터가 나가면 선택된 항목 위치로 하이라이트를 돌린다.
+     메뉴 요소 하나에만 거는 리스너라 항목을 다시 만들어도 중복되지 않는다. */
+  function bindLeave() {
+    if (!menu || menu.getAttribute('data-leave') === '1') return;
+    menu.addEventListener('pointerleave', function () {
+      if (!sd || !sd.classList.contains('is-open')) return;
+      var idx = 0;
+      Array.prototype.forEach.call(menu.querySelectorAll('.sd-opt'), function (o, i) {
+        if (o.getAttribute('aria-selected') === 'true') idx = i;
+      });
+      moveHl(idx, false);
+    });
+    menu.setAttribute('data-leave', '1');
+  }
+
   function open() {
     if (!sd || !menu) return;
     buildMenu();
@@ -3725,6 +3836,9 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (trig) trig.setAttribute('aria-expanded', 'true');
     menu.style.visibility = 'visible';
     menu.style.height = menu.scrollHeight + 'px';
+    bindHover();
+    bindLeave();
+    paintOpen();
   }
 
   function close() {
@@ -3732,7 +3846,11 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     menu.style.height = '0px';
     sd.classList.remove('is-open');
     if (trig) trig.setAttribute('aria-expanded', 'false');
-    window.setTimeout(function () { if (!sd.classList.contains('is-open')) menu.style.visibility = 'hidden'; }, 220);
+    window.setTimeout(function () {
+      if (sd.classList.contains('is-open')) return;
+      menu.style.visibility = 'hidden';
+      paintClosed();
+    }, 240);
   }
 
   function pick(k) {
@@ -3803,7 +3921,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     window.flxRelabelers = window.flxRelabelers || [];
     window.flxRelabelers.push(function () { buildMenu(); });
     DOC.addEventListener('flx:language', function () {
-      if (menu) menu.setAttribute('data-built', '0');
+      if (menu) { menu.setAttribute('data-built', '0'); menu.setAttribute('data-hover', '0'); }
       buildMenu();
       paintLabel();
       apply();
@@ -3899,11 +4017,16 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     buyTargets().forEach(function (el) {
       if (pro) {
         if (!el.hidden) el.hidden = true;
+        /* hidden 속성만으로는 부족하다 — 기본 문서의 #zxpCta{display:block}
+           같은 ID 규칙이 UA 의 [hidden]{display:none} 을 이긴다.
+           인라인 display 도 함께 꺼서 어느 CSS 가 먼저 오든 감춘다. */
+        el.style.display = 'none';
         el.setAttribute('data-zxpro-hid', '1');
         el.setAttribute('aria-hidden', 'true');
       } else {
         if (el.getAttribute('data-zxpro-hid') === '1') {
           el.hidden = false;
+          el.style.display = '';
           el.removeAttribute('data-zxpro-hid');
         }
         el.removeAttribute('aria-hidden');
@@ -3915,8 +4038,14 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     for (var i = 0; i < locks.length; i++) {
       if (pro) {
         locks[i].hidden = true;
+        locks[i].style.display = 'none';
+        locks[i].setAttribute('data-zxpro-hid', '1');
         locks[i].setAttribute('aria-hidden', 'true');
       } else {
+        if (locks[i].getAttribute('data-zxpro-hid') === '1') {
+          locks[i].style.display = '';
+          locks[i].removeAttribute('data-zxpro-hid');
+        }
         locks[i].removeAttribute('aria-hidden');
       }
     }
