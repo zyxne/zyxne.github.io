@@ -555,7 +555,9 @@ html[data-zxmotion="on"] #rbBase button,
 html[data-zxmotion="on"] #rbTop button,
 html[data-zxmotion="on"] .rb-base button,
 html[data-zxmotion="on"] .rb-top button,
-html[data-zxmotion="on"] .btn,
+html[data-zxmotion="on"] .flx-form .button1,
+html[data-zxmotion="on"] .flx-form .button2,
+html[data-zxmotion="on"] .flx-form .button3,
 html[data-zxmotion="on"] .pill,
 html[data-zxmotion="on"] .tab-btn,
 html[data-zxmotion="on"] .chrome-tab,
@@ -595,7 +597,9 @@ html[data-zxmotion="on"] #rbBase button.zx-press,
 html[data-zxmotion="on"] #rbTop button.zx-press,
 html[data-zxmotion="on"] .rb-base button.zx-press,
 html[data-zxmotion="on"] .rb-top button.zx-press,
-html[data-zxmotion="on"] .btn.zx-press,
+html[data-zxmotion="on"] .flx-form .button1.zx-press,
+html[data-zxmotion="on"] .flx-form .button2.zx-press,
+html[data-zxmotion="on"] .flx-form .button3.zx-press,
 html[data-zxmotion="on"] .pill.zx-press,
 html[data-zxmotion="on"] .tab-btn.zx-press,
 html[data-zxmotion="on"] .chrome-tab.zx-press,
@@ -677,7 +681,9 @@ html[data-zxmotion="off"] #rbBase button,
 html[data-zxmotion="off"] #rbTop button,
 html[data-zxmotion="off"] .rb-base button,
 html[data-zxmotion="off"] .rb-top button,
-html[data-zxmotion="off"] .btn,
+html[data-zxmotion="off"] .flx-form .button1,
+html[data-zxmotion="off"] .flx-form .button2,
+html[data-zxmotion="off"] .flx-form .button3,
 html[data-zxmotion="off"] .pill,
 html[data-zxmotion="off"] .zx-glass-opt,
 html[data-zxmotion="off"] .flx-google,
@@ -2829,8 +2835,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }
 
     /* 탄성이 붙는 실제 대상 — CSS `html[data-zxmotion="on"] .zx-press` 와 짝을 이룬다 */
+    /* 로그인·회원가입 뷰의 버튼은 `.flx-form .btn` <div> 가 감싸고 있어서, 예전처럼 `.btn` 을
+       대상으로 두면 closest() 가 래퍼를 잡아 두 버튼이 한 덩어리로 같이 눌렸다. 그래서 래퍼가
+       아니라 버튼 하나하나(.button1/.button2/.button3)를 대상으로 삼는다. */
     var SWELL = '#rbBase button,#rbTop button,.rb-base button,.rb-top button,' +
-                '.btn,.pill,.tab-btn,.chrome-tab,.tool-pill,.cssbuttons-io-button,.idx-tab,' +
+                '.flx-form .button1,.flx-form .button2,.flx-form .button3,' +
+                '.pill,.tab-btn,.chrome-tab,.tool-pill,.cssbuttons-io-button,.idx-tab,' +
                 '.row-edit-btn,.row-del-btn,.zx-heart,.zx-ad-cta,' +
                 '.zx-glass-opt,.sp-row,.flx-google,.zx-move-btn,' +
                 '.stat-card,.panel-card';
