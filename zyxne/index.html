@@ -4106,30 +4106,45 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return box;
   }
 
+  var applying = false;
+
+  /* 정렬은 "지금 순서와 다를 때만" DOM 을 건드린다.
+     예전에는 카드를 매번 host.appendChild 로 다시 붙였는데, host 를 보고 있는
+     MutationObserver 가 그 변화를 받아 다시 apply() 를 예약해 40ms 마다
+     끝없이 카드를 다시 붙이는 순환이 생겼다(초당 ~20회 재배치).
+     안드로이드 WebView 에서는 이것이 스크롤 끊김의 큰 원인이었다. */
   function apply() {
     var host = $('holdingsCards');
     if (!host) return;
     var cards = Array.prototype.slice.call(host.querySelectorAll('.pf-card'));
     if (!cards.length) return;
 
-    if (sortKey !== 'custom') {
-      cards.slice().sort(function (x, y) { return cmp(cardIndex(x), cardIndex(y)); })
-        .forEach(function (c) { host.appendChild(c); });
-    } else {
-      cards.slice().sort(function (x, y) { return cardIndex(x) - cardIndex(y); })
-        .forEach(function (c) { host.appendChild(c); });
+    var desired = cards.slice().sort(function (x, y) {
+      return sortKey !== 'custom' ? cmp(cardIndex(x), cardIndex(y)) : cardIndex(x) - cardIndex(y);
+    });
+
+    var now = Array.prototype.slice.call(host.querySelectorAll('.pf-card'));
+    var same = desired.length === now.length && desired.every(function (c, i) { return c === now[i]; });
+    if (!same) {
+      applying = true;
+      try {
+        desired.forEach(function (c) { host.appendChild(c); });
+      } finally {
+        applying = false;
+      }
     }
 
     cards.forEach(function (c) {
       var box = moveButtons(c);
-      if (box) box.hidden = (sortKey !== 'custom');
-      c.setAttribute('data-zx-sort', sortKey);
+      var hide = (sortKey !== 'custom');
+      if (box && box.hidden !== hide) box.hidden = hide;
+      if (c.getAttribute('data-zx-sort') !== sortKey) c.setAttribute('data-zx-sort', sortKey);
     });
   }
 
   var pending = null;
   function schedule() {
-    if (pending) return;
+    if (applying || pending) return;
     pending = window.setTimeout(function () { pending = null; apply(); }, 40);
   }
 
@@ -4521,12 +4536,17 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         if (wrap() || ++n > 24) window.clearInterval(iv);
       }, 150);
     }
-    /* 플랜은 계정이 바뀔 때만 달라진다 — 1.2초 폴링은 필요 없다.
-       5초 간격 + 화면이 보일 때만, 그리고 sync 안에서 값이 같으면 즉시 돌아온다. */
+    /* 플랜은 계정이 바뀔 때만 달라지지만, 앱이 zxSyncProUi 를 내부 참조로 불러
+       우리 래퍼를 건너뛰는 경우가 있어 가벼운 폴링을 남긴다.
+       sync() 가 "값이 그대로면 DOM 을 안 건드리고" 즉시 돌아오므로 1.2초마다
+       돌려도 문서 스타일을 흔들지 않는다. */
     window.setInterval(function () {
       if (DOC.hidden) return;
       sync();
-    }, 5000);
+    }, POLL_MS);
+    DOC.addEventListener('visibilitychange', function () {
+      if (!DOC.hidden) sync();
+    });
   }
 
   if (DOC.readyState === 'loading') DOC.addEventListener('DOMContentLoaded', boot);
