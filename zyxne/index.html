@@ -382,8 +382,11 @@ html[data-theme="dark"],
 html:not([data-theme]) { color-scheme: dark !important; }
 
 /* ---------------------------------------------------------------- 1. 모드별 토큰 */
+/* 블러 반경은 10~12px 로 묶는다. 예전에는 26~32px 이었는데, 안드로이드 WebView
+   에서 큰 반경의 backdrop-filter 는 프레임마다 다시 합성하느라 스크롤·모달 열기가
+   눈에 띄게 끊겼다. 이 토큰은 이제 고정된 작은 표면(상단 바·독·시트)에만 쓰인다. */
 html[data-zxglass="frosted"] {
-  --lg-blur: blur(26px) saturate(150%);
+  --lg-blur: blur(12px) saturate(150%);
   --lg-fill: rgba(24, 26, 31, 0.60);
   --lg-fill-soft: rgba(255, 255, 255, 0.06);
   --lg-border: rgba(255, 255, 255, 0.17);
@@ -399,7 +402,7 @@ html[data-zxglass="frosted"] {
 }
 
 html[data-zxglass="liquid"] {
-  --lg-blur: blur(32px) saturate(210%);
+  --lg-blur: blur(10px) saturate(180%);
   --lg-fill: rgba(18, 20, 25, 0.34);
   --lg-fill-soft: rgba(255, 255, 255, 0.075);
   --lg-border: rgba(255, 255, 255, 0.24);
@@ -415,7 +418,7 @@ html[data-zxglass="liquid"] {
 }
 
 html[data-zxglass="smoke"] {
-  --lg-blur: blur(20px) saturate(122%);
+  --lg-blur: blur(10px) saturate(122%);
   --lg-fill: rgba(9, 10, 12, 0.78);
   --lg-fill-soft: rgba(255, 255, 255, 0.04);
   --lg-border: rgba(255, 255, 255, 0.12);
@@ -476,12 +479,15 @@ html[data-theme="light"][data-zxglass="smoke"] {
 }
 
 /* ------------------------------------------------------- 2. 유리 표면 (카드/시트) */
+/* 스크롤되는 카드에는 backdrop-filter 를 걸지 않는다.
+   예전에는 페이지의 카드 15장이 넘게 유리 레이어를 만들었고, 안드로이드 WebView 가
+   스크롤할 때마다 그 레이어들을 전부 다시 합성하며 버벅였다. 유리 느낌은
+   반투명 배경 + 광택(sheen) + 테두리 + 안쪽 하이라이트만으로 남긴다. */
 html.zx-glass-on #holdingsSection,
 html.zx-glass-on .stat-card,
 html.zx-glass-on #liveStatusBar,
 html.zx-glass-on .panel-card,
 html.zx-glass-on .pf-card,
-html.zx-glass-on .lg-sheet,
 html.zx-glass-on .tp-bar,
 html.zx-glass-on .idx-tab,
 html.zx-glass-on .chart-chip {
@@ -489,27 +495,37 @@ html.zx-glass-on .chart-chip {
   background-image: var(--zx-sheen) !important;
   border-color: var(--zx-edge) !important;
   /* 앱이 .stat-card/.panel-card 등에 backdrop-filter:none!important 를 걸어 두므로 같이 !important */
-  -webkit-backdrop-filter: var(--lg-blur) !important;
-  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   box-shadow: var(--zx-lift) !important;
 }
 
-/* 스크롤된 상단 크롬 */
+/* 모달 시트만 고정된 표면이라 옅은 블러를 남긴다 (12px) */
+html.zx-glass-on .lg-sheet {
+  background-color: var(--zx-tint) !important;
+  background-image: var(--zx-sheen) !important;
+  border-color: var(--zx-edge) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  box-shadow: var(--zx-lift) !important;
+}
+
+/* 스크롤된 상단 크롬 — 고정된 얇은 띠라 10px 만 남긴다 */
 html.zx-glass-on .chrome-top {
   background: var(--zx-strip) !important;
-  -webkit-backdrop-filter: var(--lg-blur) !important;
-  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
+  backdrop-filter: blur(10px) saturate(150%) !important;
 }
 html.zx-glass-on .chrome-top.is-scrolled {
   border-bottom-color: var(--zx-edge) !important;
 }
 
-/* 플로팅 독 */
+/* 플로팅 독 — 화면에 붙은 작은 표면이라 10px 만 남긴다 */
 html.zx-glass-on .rb-dock {
   background: var(--zx-dock) !important;
   box-shadow: var(--zx-dock-lift) !important;
-  -webkit-backdrop-filter: var(--lg-blur) !important;
-  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+  backdrop-filter: blur(10px) saturate(130%) !important;
 }
 html.zx-glass-on .rb-dock::after {
   content: "";
@@ -573,19 +589,13 @@ html[data-zxmotion="on"] .flx-google,
 html[data-zxmotion="on"] .sp-row {
   transition:
     transform 480ms cubic-bezier(.18, 1.55, .32, 1),
-    box-shadow 240ms var(--ease),
-    background-color 200ms var(--ease),
-    background 200ms var(--ease),
-    border-color 200ms var(--ease),
-    color 200ms var(--ease);
+    color 180ms var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
+/* 카드도 transform 만 쓴다 (filter·box-shadow 전환은 누를 때마다 큰 면을 다시 칠했다) */
 html[data-zxmotion="on"] .stat-card,
 html[data-zxmotion="on"] .panel-card {
-  transition:
-    transform 480ms cubic-bezier(.18, 1.55, .32, 1),
-    box-shadow 260ms var(--ease),
-    filter 220ms var(--ease);
+  transition: transform 480ms cubic-bezier(.18, 1.55, .32, 1);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -614,25 +624,13 @@ html[data-zxmotion="on"] .zx-glass-opt.zx-press,
 html[data-zxmotion="on"] .flx-google.zx-press,
 html[data-zxmotion="on"] .sp-row.zx-press {
   transform: scale(.86);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 10px 26px -12px rgba(150, 196, 255, .6);
-  transition:
-    transform 55ms cubic-bezier(.2, 0, .2, 1),
-    box-shadow 240ms var(--ease),
-    background-color 200ms var(--ease),
-    background 200ms var(--ease),
-    border-color 200ms var(--ease),
-    color 200ms var(--ease);
+  transition: transform 55ms cubic-bezier(.2, 0, .2, 1);
   will-change: transform;
 }
 html[data-zxmotion="on"] .stat-card.zx-press,
 html[data-zxmotion="on"] .panel-card.zx-press {
   transform: scale(.94);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 12px 30px -16px rgba(150, 196, 255, .45);
-  filter: brightness(1.05);
-  transition:
-    transform 55ms cubic-bezier(.2, 0, .2, 1),
-    box-shadow 260ms var(--ease),
-    filter 220ms var(--ease);
+  transition: transform 55ms cubic-bezier(.2, 0, .2, 1);
   will-change: transform;
 }
 html[data-zxmotion="on"] .zx-glass-opt.zx-press {
@@ -713,13 +711,18 @@ html[data-zxglass="liquid"] .zx-pool { filter: blur(2px); }
 /* ----------------------------------------------------------- 4. 스크롤 시 독 접기 */
 @media (max-width: 767.98px) {
   html[data-zxdockmin="on"] .rb-dock {
-    transition: transform 460ms cubic-bezier(.22, 1.12, .34, 1), opacity 320ms var(--ease);
+    transition: transform 260ms cubic-bezier(.22, 1.12, .34, 1), opacity 220ms var(--ease);
   }
+  /* 스크롤하면 독은 살짝 내려앉으며 작아질 뿐, 화면 밖으로 나가지 않는다.
+     예전 `translateY(calc(100% - 20px))` 는 66px 높이의 독을 46px 아래로 밀어
+     아래 32px 이 화면 밖으로 잘려 나갔다(지갑 아이콘이 반토막).
+     독의 아래끝 = (화면높이 - 14px) + 6px + 33px×.94 ≈ 화면높이 - 10px → 항상 다 보인다.
+     (앱 자체의 축소 애니메이션으로 높이가 46px 이 되어도 아래끝은 화면높이 - 13px) */
   html[data-zxdockmin="on"] body.zx-dock-tuck .rb-dock {
-    transform: translateX(-50%) translateY(calc(100% - 20px)) scale(.94) !important;
+    transform: translateX(-50%) translateY(6px) scale(.94) !important;
     opacity: .96;
   }
-  html[data-zxdockmin="on"] body.zx-dock-tuck #rbGround { opacity: 0; transition: opacity 300ms var(--ease); }
+  html[data-zxdockmin="on"] body.zx-dock-tuck #rbGround { opacity: 0; transition: opacity 220ms var(--ease); }
   html[data-zxmotion="off"] .rb-dock { transition: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1129,8 +1132,8 @@ html[data-zxmotion="off"] .flx-google { transition: none !important; }
 .sd-menu {
   z-index: 60;
   background: rgba(16, 20, 28, .88) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+  backdrop-filter: blur(12px) saturate(150%) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, .45), var(--lg-inset) !important;
 }
 html[data-theme="light"] .sd-menu {
@@ -1251,8 +1254,93 @@ html.zx-boot-ready body { transition: opacity .16s ease; }
 html[data-zxmotion="on"] #settingsModal .sp-row.zx-press {
   transform: scale(.98);
 }
-html[data-zxmotion="on"] #settingsModal .sp-row.zx-press {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .10), 0 6px 16px -14px rgba(150, 196, 255, .45);
+
+/* ==========================================================================
+   히트맵 스위치의 화면 상태를 저장값에 못박는다
+   --------------------------------------------------------------------------
+   heatmap-sync.js 가 라벨(.ios-switch)에 `data-zx-on="1"` 을 달았을 때,
+   input 의 checked 가 (안드로이드 WebView 의 폼 상태 복원이나 늦은 코드 때문에)
+   false 로 되돌아가도 스위치는 켜진 모양(초록 + 오른쪽 손잡이)을 유지한다.
+   히트맵 섹션이 보이는데 스위치만 꺼져 보이던 문제를 막는 마지막 안전장치다.
+   ========================================================================== */
+.ios-switch[data-zx-on="1"] .slider {
+  background-color: var(--lg-green);
+  box-shadow: inset 0 0 0 1px rgba(52, 199, 89, .3);
+}
+.ios-switch[data-zx-on="1"] .slider::before {
+  transform: translateX(20px);
+}
+
+/* ==========================================================================
+   성능 — 안드로이드 WebView 에서 프레임을 지키는 규칙
+   --------------------------------------------------------------------------
+   · 화면 전체를 덮는 스크림에는 backdrop-filter 를 걸지 않는다. 모달을 열고 닫는
+     동안 화면 전체를 매 프레임 다시 흐리게 만들던 가장 큰 원인이었다.
+   · 떠 있는 작은 표면(상단 바·독·메뉴·시트·토스트)만 10~12px 로 묶는다.
+   · body 의 `background-attachment:fixed` 는 스크롤할 때마다 큰 그라디언트를
+     다시 그린다 → 같은 그라디언트를 화면에 고정된 한 겹(body::before)으로 옮긴다.
+   ========================================================================== */
+
+/* 1) 큰 스크림: 블러 없이 색만 */
+.flx-scrim,
+.flx-terms__scrim,
+.zx-ck-sheet__scrim,
+.lg-scrim,
+.lg-modal .lg-scrim {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 2) 상단 바·독: 기본 모드에서도 10px 로 묶는다 */
+.chrome-top {
+  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
+  backdrop-filter: blur(10px) saturate(150%) !important;
+}
+.rb-dock {
+  -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+  backdrop-filter: blur(10px) saturate(130%) !important;
+}
+
+/* 3) 떠 있는 작은 표면: 10px (원래 문서에 14~16px 로 박혀 있던 것도 함께 묶는다) */
+.flx-terms__sheet,
+.zx-ck-sheet__panel,
+.zx-ck-banner__inner,
+.flx-toast,
+.flx-terms__foot,
+.lg-sheet,
+#chartMinMenu,
+#chartSuggest,
+#nameSuggest,
+#lwTypeMenu,
+.lw-pop {
+  -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+  backdrop-filter: blur(10px) saturate(140%) !important;
+}
+
+/* 4) 고정 배경 → 화면에 붙은 레이어 (스크롤 시 재페인트 없음) */
+body {
+  background-image: none !important;
+  background-attachment: scroll !important;
+  position: relative;
+  z-index: 0;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(920px 560px at 6% -12%, rgba(94, 106, 210, .11), rgba(94, 106, 210, 0) 62%),
+    radial-gradient(760px 500px at 94% -4%, rgba(91, 141, 239, .06), rgba(91, 141, 239, 0) 66%),
+    radial-gradient(900px 640px at 46% 112%, rgba(229, 72, 77, .035), rgba(229, 72, 77, 0) 70%);
+}
+html[data-theme="light"] body::before {
+  background-image:
+    radial-gradient(920px 560px at 6% -12%, rgba(120, 140, 255, .2), rgba(120, 140, 255, 0) 62%),
+    radial-gradient(780px 520px at 94% -4%, rgba(255, 196, 120, .18), rgba(255, 196, 120, 0) 66%),
+    radial-gradient(900px 640px at 46% 112%, rgba(160, 210, 255, .26), rgba(160, 210, 255, 0) 70%);
 }
 
 </style>
@@ -1371,19 +1459,12 @@ html[data-zxmotion="on"] #zxFreeAdSlot .zx-ad-cta,
 html[data-zxmotion="on"] #zxFreeAdSlotIndices .zx-ad-cta {
   transition:
     transform 480ms cubic-bezier(.18, 1.55, .32, 1),
-    background-color 180ms var(--ease),
-    border-color 180ms var(--ease),
     color 180ms var(--ease);
 }
 html[data-zxmotion="on"] #zxFreeAdSlot .zx-ad-cta.zx-press,
 html[data-zxmotion="on"] #zxFreeAdSlotIndices .zx-ad-cta.zx-press {
   transform: scale(.86);
-  box-shadow: none;
-  transition:
-    transform 55ms cubic-bezier(.2, 0, .2, 1),
-    background-color 180ms var(--ease),
-    border-color 180ms var(--ease),
-    color 180ms var(--ease);
+  transition: transform 55ms cubic-bezier(.2, 0, .2, 1);
   will-change: transform;
 }
 html[data-zxmotion="off"] #zxFreeAdSlot .zx-ad-cta,
@@ -1396,14 +1477,12 @@ html[data-zxmotion="off"] #zxFreeAdSlotIndices .zx-ad-cta {
   min-height: 46px;
 }
 
-/* 글래스 모드: 카드와 같은 유리 표면 */
+/* 글래스 모드: 카드와 같은 유리 표면 — 스크롤되는 카드라 backdrop-filter 는 걸지 않는다 */
 html.zx-glass-on #zxFreeAdSlot .zx-ad-in,
 html.zx-glass-on #zxFreeAdSlotIndices .zx-ad-in {
   background-color: var(--zx-tint) !important;
   background-image: var(--zx-sheen) !important;
   border-color: var(--zx-edge) !important;
-  -webkit-backdrop-filter: var(--lg-blur) !important;
-  backdrop-filter: var(--lg-blur) !important;
   box-shadow: var(--zx-lift) !important;
 }
 
@@ -2814,24 +2893,46 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   /* --------------------------------------------------------- 3. 독: 탄성 / 접기 */
   var DOCK = (function () {
     var dock = null, pool = null, lastY = 0;
+    var rafId = 0, pendY = 0, maxYAt = 0, maxY = 0;
 
     function isMobile() {
       try { return !!(window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches); } catch (e) { return false; }
     }
+    /* 클래스가 실제로 바뀔 때만 건드린다 — 같은 값을 다시 쓰면 스타일 재계산이 돈다 */
     function tuck() {
       if (!dockMinOn() || !isMobile()) return;
-      DOC.body.classList.add('zx-dock-tuck');
+      if (!DOC.body.classList.contains('zx-dock-tuck')) DOC.body.classList.add('zx-dock-tuck');
     }
-    function untuck() { DOC.body.classList.remove('zx-dock-tuck'); }
+    function untuck() {
+      if (DOC.body.classList.contains('zx-dock-tuck')) DOC.body.classList.remove('zx-dock-tuck');
+    }
+    /* scrollHeight/ innerHeight 읽기는 레이아웃을 강제한다.
+       스크롤 이벤트마다 재지 않고, 0.9초에 한 번만 새로 잰다. */
+    function maxScroll() {
+      var t = Date.now();
+      if (t - maxYAt > 900) {
+        maxYAt = t;
+        maxY = Math.max(0, (ROOT.scrollHeight || 0) - (window.innerHeight || 0));
+      }
+      return maxY;
+    }
 
-    function onScroll() {
-      var y = window.pageYOffset || ROOT.scrollTop || 0;
+    function applyScroll(y) {
       if (!dockMinOn() || !isMobile()) { untuck(); lastY = y; return; }
-      var maxY = Math.max(0, (ROOT.scrollHeight || 0) - (window.innerHeight || 0));
-      if (y <= 6 || y >= maxY - 24) untuck();
+      if (y <= 6 || y >= maxScroll() - 24) untuck();
       else if (y - lastY > 10) tuck();
       else if (lastY - y > 6) untuck();
       lastY = y;
+    }
+
+    /* 스크롤 이벤트는 한 프레임에 한 번만 처리한다 (rAF 로 묶어 재배치를 줄인다) */
+    function onScroll() {
+      pendY = window.pageYOffset || ROOT.scrollTop || 0;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(function () {
+        rafId = 0;
+        applyScroll(pendY);
+      });
     }
 
     /* 탄성이 붙는 실제 대상 — CSS `html[data-zxmotion="on"] .zx-press` 와 짝을 이룬다 */
@@ -2912,13 +3013,25 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       pool.className = 'zx-pool';
       pool.setAttribute('aria-hidden', 'true');
       dock.appendChild(pool);
+      /* 빛웅덩이는 손가락이 독 위에 있을 때만 그린다.
+         pointermove 마다 getBoundingClientRect/스타일 쓰기를 하지 않도록
+         한 프레임에 한 번, 움직인 좌표만 반영한다. */
+      var mx = 0, my = 0, mraf = 0;
+      function flushPool() {
+        mraf = 0;
+        if (!dock) return;
+        var r = dock.getBoundingClientRect();
+        pool.style.setProperty('--zxpx', Math.round(mx - r.left) + 'px');
+        pool.style.setProperty('--zxpy', Math.round(my - r.top) + 'px');
+      }
       dock.addEventListener('pointermove', function (e) {
         if (!motionOn()) return;
-        var r = dock.getBoundingClientRect();
-        pool.style.setProperty('--zxpx', Math.round(e.clientX - r.left) + 'px');
-        pool.style.setProperty('--zxpy', Math.round(e.clientY - r.top) + 'px');
-        dock.classList.add('zx-pool-live');
-      });
+        mx = e.clientX;
+        my = e.clientY;
+        if (!dock.classList.contains('zx-pool-live')) dock.classList.add('zx-pool-live');
+        if (mraf) return;
+        mraf = window.requestAnimationFrame(flushPool);
+      }, { passive: true });
       dock.addEventListener('pointerleave', function () { dock.classList.remove('zx-pool-live'); });
     }
 
@@ -2927,6 +3040,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       bindPool();
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', function () {
+        maxYAt = 0;   /* 화면 높이가 바뀌면 스크롤 한계를 다시 잰다 */
         if (reducedMotion()) applyMotion();
         if (!isMobile()) untuck();
       });
@@ -3407,7 +3521,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
 
   var APP_ID = 'ca-app-pub-5887244840934753~7547864551';
   var BANNER_ID = 'ca-app-pub-5887244840934753/8877083086';
-  var POLL_MS = 1500;
+  var POLL_MS = 2500;
   var SETTLE_MS = 900;   /* 플랜을 못 받아 왔을 때 슬롯을 늦게라도 띄우는 시간 */
 
   /* 화면에 놓인 광고 슬롯 — 순서대로(첫 슬롯이 네이티브 배너를 맡는다) */
@@ -3474,11 +3588,24 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
 
   /* ------------------------------------------------------------ 표시/숨김 동기화 */
-  function sync() {
+  /* 마지막으로 반영한 상태 — 값이 그대로면 1.5초 폴링이 해야 할 일이 없다 */
+  var last = { pro: null, settled: false };
+
+  function sync(force) {
     var els = slotEls();
+    var pro = proNow();
+    if (!force && settled === last.settled && pro === last.pro) {
+      var same = true;
+      for (var k = 0; k < els.length; k++) {
+        if (els[k].hidden !== pro) { same = false; break; }
+      }
+      if (same) return;
+    }
+    last.pro = pro;
+    last.settled = settled;
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (proNow()) {
+      if (pro) {
         if (!el.hidden) el.hidden = true;
         el.setAttribute('data-pro', '1');
         continue;
@@ -3486,7 +3613,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       if (el.hasAttribute('data-pro')) el.removeAttribute('data-pro');
       if (settled && el.hidden) el.hidden = false;
     }
-    if (proNow()) nativeHide();
+    if (pro) nativeHide();
     else if (settled) nativeShow();
   }
 
@@ -3576,7 +3703,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function poll() {
     window.setInterval(function () {
       if (DOC.hidden) return;
-      sync();
+      sync(false);
     }, POLL_MS);
   }
 
@@ -4258,21 +4385,36 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
      2) 플랜 판정이 늦게 끝나거나, 낡은 값으로 applyHeatmapVisible(false) 가
         한 번 더 불리면 스위치만 꺼진 채 남았다. 설정 › Pro 를 열 때 다시
         맞춰 주는 경로도 없었다.
+     3) 안드로이드 WebView(APK)에서는 폼 상태 복원이 늦게 끼어들어
+        `input.checked` 를 false 로 되돌리기도 했다. 그때 히트맵은 켜진 채로
+        남아 "히트맵은 켜져 있는데 스위치는 꺼져 보이는" 상태가 됐다.
 
    여기서는 저장값을 단일 기준으로 삼아 다시 그리는 함수 하나를 두고,
    부팅 · load · bfcache 복귀 · 탭 복귀 · 언어 변경 · 설정 열기 · Pro 페이지
    열기 · 플랜 변경 · 저장소 변경 때마다 부른다. 다른 코드가 부르는
    applyHeatmapVisible 은 저장값 기준으로 다시 그리게 감싼다.
+
+   · 스위치가 실제로 켜져 있는지는 `checked` 뿐 아니라 라벨의
+     `data-zx-on="1"`(look.css 가 초록·오른쪽 손잡이를 그린다)으로도 못박아,
+     WebView 가 폼 상태를 되돌려도 화면은 저장값과 어긋나지 않게 한다.
+   · 다시 그리기는 값이 실제로 달라졌을 때만 한다 — applyHeatmapVisible 은
+     히트맵 SVG 를 다시 그리고 뷰포트 높이까지 재기 때문에, 1.6초마다
+     그대로 부르면 설정 화면이 무거워진다.
    ========================================================================== */
 (function () {
   'use strict';
 
   var KEY = 'my_investment_show_heatmap';
-  var mem = null;      /* localStorage 를 못 읽는 환경에서만 쓰는 기억값 */
+  var mem = null;         /* localStorage 를 못 읽는 환경에서만 쓰는 기억값 */
   var memTouched = false; /* 사용자가 방금 스위치로 바꾼 값인가 (저장이 막혀도 화면은 그 값) */
-  var busy = false;    /* 우리가 applyHeatmapVisible 을 부르는 중인가 */
+  var busy = false;       /* 우리가 applyHeatmapVisible 을 부르는 중인가 */
+  var lastVal = null;     /* 마지막으로 화면에 반영한 값 */
+  var lastPro = null;     /* 마지막으로 확인한 플랜 */
 
   function $(id) { return document.getElementById(id); }
+  function proNow() {
+    try { return typeof window.hasPro === 'function' ? !!window.hasPro() : false; } catch (e) { return false; }
+  }
 
   /* ------------------------------------------------------------- 저장값 읽기 */
   function storedValue() {
@@ -4297,21 +4439,29 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
 
   /* --------------------------------------------- 스위치·설명·섹션을 한 번에 그리기 */
-  function paint() {
+  function paint(force) {
     var v = read();
-    mem = v;
-
+    var pro = proNow();
     var toggle = $('heatmapToggle');
-    var desc = $('heatmapDesc');
 
-    busy = true;
-    try {
-      if (typeof window.applyHeatmapVisible === 'function') {
-        window.applyHeatmapVisible(v);
+    /* 값도 플랜도 스위치 표현도 그대로면 앱의 무거운 다시 그리기를 부르지 않는다 */
+    var need = !!force || lastVal !== v || lastPro !== pro;
+    if (toggle && (toggle.checked !== v || toggle.disabled !== !pro)) need = true;
+
+    if (need) {
+      busy = true;
+      try {
+        if (typeof window.applyHeatmapVisible === 'function') {
+          window.applyHeatmapVisible(v);
+        }
+      } catch (e) {
+      } finally {
+        busy = false;
       }
-    } catch (e) {} finally {
-      busy = false;
+      lastVal = v;
+      lastPro = pro;
     }
+    mem = v;
 
     /* 늦게 도착한 다른 코드가 스위치를 되돌렸어도 저장값으로 다시 못박는다.
        checked 속성까지 함께 맞춰, 브라우저의 폼 상태 복원에도 밀리지 않게 한다. */
@@ -4320,11 +4470,17 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       if (toggle.checked !== v) toggle.checked = v;
       if (v) toggle.setAttribute('checked', '');
       else toggle.removeAttribute('checked');
+      /* WebView 폼 상태 복원이 checked 를 되돌려도 화면(초록·오른쪽 손잡이)은 여기서 정한다 */
+      var lab = toggle.closest ? toggle.closest('.ios-switch') : toggle.parentNode;
+      if (lab && lab.setAttribute) {
+        if (v) lab.setAttribute('data-zx-on', '1');
+        else lab.removeAttribute('data-zx-on');
+      }
     }
 
     /* 설명은 applyHeatmapVisible 이 플랜까지 반영해 그린다.
        그 함수가 없거나 비어 있으면 여기서 최소한으로 맞춘다. */
-    desc = $('heatmapDesc');
+    var desc = $('heatmapDesc');
     if (desc && !desc.textContent) {
       try {
         var en = (window.flxLang || document.documentElement.getAttribute('data-lang')) === 'en';
@@ -4337,50 +4493,66 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
 
   function sync() {
     if (busy) return;
-    try { paint(); } catch (e) {}
+    try { paint(false); } catch (e) {}
   }
 
   window.zxSyncHeatmapUi = sync;
 
-  /* -------------------------------------- 다른 코드의 applyHeatmapVisible 감싸기 */
-  var origApply = window.applyHeatmapVisible;
-  if (typeof origApply === 'function' && !origApply.__zxHmWrap) {
+  /* -------------------------------------- 다른 코드의 applyHeatmapVisible 감싸기
+     앱이 나중에 함수를 다시 정의하면 감싼 것이 사라지므로, 다시 맞출 때마다 확인한다. */
+  function wrapApply() {
+    var f = window.applyHeatmapVisible;
+    if (typeof f !== 'function' || f.__zxHmWrap) return;
     var wrapped = function () {
       /* 우리가 부른 것이면 그대로 실행, 바깥에서 부른 것이면 저장값 기준으로 다시 */
-      if (busy) return origApply.apply(this, arguments);
+      if (busy) return f.apply(this, arguments);
       return sync();
     };
     wrapped.__zxHmWrap = true;
     window.applyHeatmapVisible = wrapped;
-    window.zxApplyHeatmapVisibleRaw = origApply;
+    window.zxApplyHeatmapVisibleRaw = f;
   }
+  wrapApply();
 
   /* -------------------------------- 사용자가 스위치를 바꾼 순간의 저장값을 기억한다 */
-  var origSet = window.setPortfolioHeatmapVisible;
-  if (typeof origSet === 'function' && !origSet.__zxHmWrap) {
+  function wrapSet() {
+    var f = window.setPortfolioHeatmapVisible;
+    if (typeof f !== 'function' || f.__zxHmWrap) return;
     var setWrapped = function (v) {
       mem = !!v;
       memTouched = true;
       var r;
-      try { r = origSet.apply(this, arguments); } finally { sync(); }
+      try { r = f.apply(this, arguments); } finally { sync(); }
       return r;
     };
     setWrapped.__zxHmWrap = true;
     window.setPortfolioHeatmapVisible = setWrapped;
+  }
+  wrapSet();
+
+  /* 스위치를 실제로 눌렀을 때: 앱의 change 처리 뒤에 한 번 더 상태를 못박는다 */
+  function bindToggle() {
+    var t = $('heatmapToggle');
+    if (!t || t.__zxHmBound) return;
+    t.__zxHmBound = true;
+    t.addEventListener('change', function () {
+      window.setTimeout(sync, 0);
+      window.requestAnimationFrame ? window.requestAnimationFrame(sync) : null;
+    });
   }
 
   /* --------------------------------------------------------------- 다시 맞추기 */
   function later() {
     var ms = Array.prototype.slice.call(arguments);
     for (var i = 0; i < ms.length; i++) {
-      window.setTimeout(sync, ms[i]);
+      window.setTimeout(function () { wrapApply(); wrapSet(); bindToggle(); sync(); }, ms[i]);
     }
   }
 
   document.addEventListener('flx:language', function () { later(0, 120); });
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { later(0, 200); });
-  else later(0, 200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { bindToggle(); later(0, 200); });
+  else { bindToggle(); later(0, 200); }
 
   window.addEventListener('load', function () { later(0, 250, 900); });
   window.addEventListener('pageshow', function (e) {
@@ -4439,33 +4611,37 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function watchProPage() {
     var page = $('spPagePro');
     if (!page || typeof MutationObserver !== 'function') return;
+    var queued = 0;
     try {
-      new MutationObserver(function () { later(0, 120); }).observe(page, {
+      new MutationObserver(function () {
+        if (queued) return;
+        queued = window.setTimeout(function () { queued = 0; sync(); }, 120);
+      }).observe(page, {
         attributes: true,
         attributeFilter: ['class', 'style', 'aria-hidden']
       });
     } catch (e) {}
   }
 
-  /* 설정이 열려 있는 동안에는 주기적으로 한 번씩 저장값과 맞춘다
-     (플랜 응답·언어 변경처럼 늦게 도착하는 갱신이 스위치를 되돌리는 것을 막는다) */
+  /* 설정이 열려 있는 동안에만, 값이 어긋났을 때만 한 번씩 맞춘다.
+     (getBoundingClientRect 없이 hidden/aria 만 본다 — 레이아웃을 건드리지 않는다) */
+  function settingsOpenNow() {
+    var m = $('settingsModal');
+    if (!m || m.hidden) return false;
+    return m.getAttribute('aria-hidden') !== 'true';
+  }
   function pollSettings() {
     window.setInterval(function () {
-      if (document.hidden) return;
-      var m = $('settingsModal');
-      var open = false;
-      try {
-        open = !!m && !m.hidden && (m.classList.contains('is-open') || m.getAttribute('aria-hidden') === 'false' ||
-                                   (m.getBoundingClientRect && m.getBoundingClientRect().width > 0));
-      } catch (e) { open = false; }
-      if (open) sync();
-    }, 1600);
+      if (document.hidden || !settingsOpenNow()) return;
+      sync();
+    }, 2500);
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { watchProPage(); later(0, 600, 1500, 3000); pollSettings(); });
+    document.addEventListener('DOMContentLoaded', function () { watchProPage(); bindToggle(); later(0, 600, 1500, 3000); pollSettings(); });
   } else {
     watchProPage();
+    bindToggle();
     later(0, 600, 1500, 3000);
     pollSettings();
   }
