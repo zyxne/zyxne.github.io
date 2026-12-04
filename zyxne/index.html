@@ -4927,6 +4927,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   var lastLiveAt = 0;    /* 실시간 KRW=X 값을 마지막으로 받은 시각 */
   var lastPainted = 0;   /* 화면 금액을 마지막으로 다시 계산한 환율 */
   var liveOk = 0, liveFail = 0, lastError = '';
+  var lastLiveRate = 0;  /* 마지막으로 받은 실시간 환율 값 */
 
   function $(id) { return document.getElementById(id); }
   function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
@@ -4963,7 +4964,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (!(r > 100)) return false;
     var prev = rateNow();
     var changed = Math.abs(r - prev) >= EPS;
-    if (live) lastLiveAt = Date.now();
+    if (live) { lastLiveAt = Date.now(); lastLiveRate = r; }
 
     try { exchangeRate = r; } catch (e) {}
     try { localStorage.setItem(KEY, String(r)); } catch (e) {}
@@ -5208,6 +5209,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   /* 앱의 er-api 대체 경로는 「하루 한 번」 값이라, 방금 받은 실시간 값을 덮으면
      화면이 몇 시간 전 환율로 되돌아간다. 실시간 값을 받은 지 10분 안이면
      대체 경로는 건너뛰고 지금 값을 그대로 둔다. */
+  function restoreLive() {
+    if (!(lastLiveRate > 100)) return;
+    if (Math.abs(lastLiveRate - rateNow()) < EPS) return;
+    applyRate(lastLiveRate, null, true);
+  }
+
   function wrapFallback() {
     var orig = window.fetchFxFallback;
     if (typeof orig !== 'function' || orig.__zxGuard) return;
@@ -5224,7 +5231,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
           }
         }
       } catch (e) {}
-      return orig.apply(this, arguments);
+      /* er-api 응답이 늦게 도착해 그 사이 받은 실시간 값을 덮는 경우까지 막는다 */
+      var out = orig.apply(this, arguments);
+      return Promise.resolve(out).then(function (ok) {
+        try { restoreLive(); } catch (e) {}
+        return ok;
+      });
     };
     wrapped.__zxGuard = 1;
     window.fetchFxFallback = wrapped;
@@ -5398,7 +5410,10 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         lastLiveAt = Date.now();
         /* 앱의 er-api 대체 경로가 실시간 값을 덮었으면 되돌린다 */
         var px = num(c.rawPrice);
-        if (px > 100 && Math.abs(px - rateNow()) >= EPS) applyRate(px, null, true);
+        if (px > 100) {
+          lastLiveRate = px;
+          if (Math.abs(px - rateNow()) >= EPS) applyRate(px, null, true);
+        }
         return;
       }
     } catch (e) {}
@@ -5454,7 +5469,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     pollMs: POLL_MS,
     get debug() {
       return { liveOk: liveOk, liveFail: liveFail, lastError: lastError,
-               lastLiveAt: lastLiveAt, lastFetchAt: lastFetchAt, lastPainted: lastPainted };
+               lastLiveAt: lastLiveAt, lastLiveRate: lastLiveRate,
+               lastFetchAt: lastFetchAt, lastPainted: lastPainted };
     }
   };
 })();
