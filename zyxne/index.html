@@ -1668,13 +1668,32 @@ html[data-theme=light]{--pfv-up:#f04452;--pfv-dn:#3182f6}
   max-width:1440px;margin:0 auto;padding:0 40px 10px;
   background:var(--bg);
   -webkit-tap-highlight-color:transparent;
+  /* 포트폴리오 ⇄ 지수·차트 를 오갈 때 하위 탭 줄이 툭 사라지지 않고 접히도록 */
+  overflow:hidden;
+  max-height:64px;
+  opacity:1;
+  transform:translateY(0);
+  transition:max-height 260ms cubic-bezier(.22,1,.36,1),
+             padding-bottom 260ms cubic-bezier(.22,1,.36,1),
+             opacity 170ms var(--ease, ease),
+             transform 260ms cubic-bezier(.22,1,.36,1);
 }
 /* 스크롤하면 내용이 반투명 헤더로 비쳐 보이지 않게 한다 (글래스 모드 포함) */
 html[data-zxglass] .chrome-top.is-scrolled,
 html.zx-glass-on .chrome-top.is-scrolled,
 .chrome-top.is-scrolled{background:var(--bg)!important}
 .chrome-top:has(#tab-quotes.on) .pf-tabs-wrap,
-.chrome-top:has(#tab-charts.on) .pf-tabs-wrap{display:none}
+.chrome-top:has(#tab-charts.on) .pf-tabs-wrap,
+.pf-tabs-wrap.is-off{
+  max-height:0;opacity:0;transform:translateY(-6px);
+  padding-top:0!important;padding-bottom:0!important;
+  pointer-events:none;visibility:hidden;
+  transition:max-height 240ms cubic-bezier(.22,1,.36,1),
+             padding-bottom 240ms cubic-bezier(.22,1,.36,1),
+             opacity 120ms var(--ease, ease),
+             transform 240ms cubic-bezier(.22,1,.36,1),
+             visibility 0s linear 240ms;
+}
 .pf-tabs{
   display:flex;gap:2px;padding:3px;margin:0;max-width:460px;
   border:1px solid var(--lg-border-soft);
@@ -1705,20 +1724,27 @@ html[data-theme=light] .pf-tab.on{background:#fff;color:#0f172a;box-shadow:0 1px
 #page-portfolio[data-pfv="dividends"] > :not(#pfView-dividends),
 #page-portfolio[data-pfv="journal"] > :not(#pfView-journal){display:none!important}
 
-.pfv-stack{display:grid;gap:14px;max-width:760px}
+/* 그리드 트랙을 카드 안쪽 폭에 정확히 맞춘다.
+   (트랙이 auto 면 카드 내용의 min-content 폭까지 늘어나 360px 화면에서 카드가
+    화면 밖으로 140px 넘게 삐져나갔다 — 사용자 스크린샷의 오른쪽 잘림) */
+.pfv-stack{
+  display:grid;gap:14px;max-width:760px;
+  width:100%;min-width:0;grid-template-columns:minmax(0,1fr);
+}
 .pfv-card{
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;
   border:1px solid var(--lg-border-soft);
   border-radius:20px;
   background:var(--lg-grad),var(--lg-fill-soft);
   box-shadow:var(--lg-inset);
   padding:18px 18px 16px;
 }
-.pfv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
-.pfv-title{font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:0}
-.pfv-sub{font-size:11.5px;color:var(--text-3);letter-spacing:-.01em;white-space:nowrap}
+.pfv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;min-width:0}
+.pfv-title{font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfv-sub{flex:0 0 auto;font-size:11.5px;color:var(--text-3);letter-spacing:-.01em;white-space:nowrap}
 
 /* ---- 요약 (큰 숫자) ---- */
-.pfv-hero{padding:10px 2px 4px}
+.pfv-hero{padding:10px 2px 4px;min-width:0}
 .pfv-hero-lab{font-size:13px;color:var(--text-2);letter-spacing:-.02em}
 .pfv-hero-val{
   display:block;margin-top:8px;
@@ -1729,9 +1755,9 @@ html[data-theme=light] .pf-tab.on{background:#fff;color:#0f172a;box-shadow:0 1px
   margin-top:10px;font-family:var(--font-mono);font-size:14px;
   color:var(--text-2);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
 }
-.pfv-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
+.pfv-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px;min-width:0}
 .pfv-kpi{
-  min-width:0;padding:11px 12px;border-radius:14px;
+  min-width:0;max-width:100%;box-sizing:border-box;padding:11px 12px;border-radius:14px;
   border:1px solid var(--lg-border-soft);background:var(--lg-fill-soft);
 }
 .pfv-kpi>span{display:block;font-size:11px;letter-spacing:-.01em;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1745,8 +1771,8 @@ html[data-theme=light] .pf-tab.on{background:#fff;color:#0f172a;box-shadow:0 1px
 .pfv-flat{color:var(--text-2)!important}
 
 /* ---- 목록 ---- */
-.pfv-list{display:block;margin:2px 0 0}
-.pfv-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--lg-divider)}
+.pfv-list{display:block;margin:2px 0 0;min-width:0}
+.pfv-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--lg-divider);min-width:0}
 .pfv-row:first-child{border-top:0;padding-top:8px}
 .pfv-ava{
   flex:0 0 auto;width:38px;height:38px;border-radius:50%;
@@ -1754,7 +1780,7 @@ html[data-theme=light] .pf-tab.on{background:#fff;color:#0f172a;box-shadow:0 1px
   border:1px solid var(--lg-border-soft);background:var(--raised);
   color:var(--text-2);font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:-.02em;
 }
-.pfv-main{min-width:0;flex:1 1 auto}
+.pfv-main{min-width:0;flex:1 1 auto;overflow:hidden}
 .pfv-main>b{
   display:block;font-size:14.5px;font-weight:600;letter-spacing:-.02em;color:var(--text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -1776,19 +1802,19 @@ html[data-theme=light] .pf-tab.on{background:#fff;color:#0f172a;box-shadow:0 1px
 }
 
 /* ---- 벤치마크 ---- */
-.pfv-bmk{display:block;margin-top:4px}
-.pfv-bmk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--lg-divider)}
+.pfv-bmk{display:block;margin-top:4px;min-width:0}
+.pfv-bmk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--lg-divider);min-width:0}
 .pfv-bmk-row:first-child{border-top:0}
-.pfv-bmk-l{display:flex;align-items:center;gap:9px;min-width:0;font-size:14px;color:var(--text);letter-spacing:-.02em}
+.pfv-bmk-l{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;font-size:14px;color:var(--text);letter-spacing:-.02em;overflow-wrap:anywhere}
 .pfv-bmk-dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--text-3)}
 .pfv-bmk-dot.mine{background:var(--pfv-up)}
-.pfv-bmk-v{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-family:var(--font-mono);font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.pfv-bmk-v{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0;font-family:var(--font-mono);font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em;white-space:nowrap}
 .pfv-chip{
   font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;
   background:var(--raised);color:var(--text-2);
   font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
 }
-.pfv-note{margin:12px 0 0;font-size:11px;line-height:1.55;color:var(--text-3);letter-spacing:-.01em}
+.pfv-note{margin:12px 0 0;font-size:11px;line-height:1.55;color:var(--text-3);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
 .pfv-note button{
   border:0;background:0 0;padding:0;margin-left:4px;
   color:var(--text-2);font:inherit;text-decoration:underline;cursor:pointer;
@@ -1832,7 +1858,7 @@ html[data-theme=light] .pf-tab.on{background:#fff;color:#0f172a;box-shadow:0 1px
 
 /* ---- 매매일지 ---- */
 .pfv-day{margin:18px 0 0;font-size:12px;font-weight:600;color:var(--text-3);letter-spacing:-.01em}
-.pfv-jrow{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-top:1px solid var(--lg-divider)}
+.pfv-jrow{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-top:1px solid var(--lg-divider);min-width:0}
 .pfv-day + .pfv-jrow{border-top:0}
 .pfv-badge{
   flex:0 0 auto;min-width:38px;margin-top:2px;padding:4px 8px;border-radius:9px;text-align:center;
@@ -1860,15 +1886,33 @@ html[data-theme=light] .pf-tab.on{background:#fff;color:#0f172a;box-shadow:0 1px
   .pf-tabs-wrap{padding:0 16px 8px}
   .pf-tabs{max-width:none}
 }
-@media (max-width:420px){
+@media (max-width:430px){
   .pf-tab{font-size:12.5px;padding:0 4px}
   .pfv-hero-val{font-size:36px}
-  .pfv-card{padding:16px 15px 14px}
-  .pfv-kpi{padding:10px 10px}
-  .pfv-kpi>b{font-size:13px}
+  .pfv-card{padding:16px 14px 14px}
+  .pfv-kpis{gap:7px;margin-top:18px}
+  .pfv-kpi{padding:9px 9px}
+  .pfv-kpi>span{font-size:10.5px}
+  .pfv-kpi>b{font-size:12px;letter-spacing:-.035em}
+  .pfv-row{gap:10px}
+  .pfv-jrow{gap:9px}
+  .pfv-end{max-width:50%}
+  .pfv-bmk-v{font-size:13.5px;gap:5px}
+  .pfv-chip{font-size:10.5px;padding:3px 6px}
+}
+@media (max-width:370px){
+  /* 360px 급에서는 3칸이 너무 좁아 금액이 잘릴 수 있어 2칸 + 마지막 한 줄로 내린다 */
+  .pfv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pfv-kpi:nth-child(3){grid-column:1/-1}
+  .pfv-kpi{padding:9px 10px}
+  .pfv-kpi>b{font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){
   .pf-tab{transition:none}
+  .pf-tabs-wrap,
+  .pf-tabs-wrap.is-off,
+  .chrome-top:has(#tab-quotes.on) .pf-tabs-wrap,
+  .chrome-top:has(#tab-charts.on) .pf-tabs-wrap{transition:none}
 }
 </style>
 </head><body class="bg-slate-900 text-slate-100 min-h-screen"><script id="zxSessionGate">(function(){try{var d=document.documentElement,h=!1;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);k&&0===k.indexOf("sb-")&&k.indexOf("auth-token")>-1&&(h=!0)}}catch(e){}if(!h){d.classList.add("zx-nosession");try{new MutationObserver(function(){try{window.flxIsSignedIn&&window.flxIsSignedIn()&&d.classList.remove("zx-nosession")}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]})}catch(e){}}}catch(e){}})();</script><svg class="flx-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="flxEmDark" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10e8a6"/><stop offset="1" stop-color="#00d4aa"/></linearGradient><linearGradient id="flxEmLight" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg><div id="flxLogin" class="flx-login is-anim" role="dialog" aria-modal="true" aria-labelledby="heading" hidden aria-hidden="true"><div class="flx-scrim"></div><div class="flx-aura" aria-hidden="true"></div><div class="flx-card" id="flxCard"><section class="flx-view is-on" id="flxViewLogin" aria-labelledby="heading"><div class="flx-head"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="heading" data-i18n="login.heading">Login</h2></div><form class="flx-form" id="flxLoginForm" novalidate autocomplete="on"><button type="button" class="flx-google" id="flxGoogleLogin" aria-label="Google로 계속하기" data-i18n-aria="auth.google"><svg class="flx-google__ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span class="flx-google__label" data-i18n="auth.google">Google로 계속하기</span></button><div class="flx-or" role="separator" aria-label="또는" data-i18n-aria="auth.googleOr"><span data-i18n="auth.googleOr">또는</span></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxUser" name="email" type="email" placeholder="Email" data-i18n-ph="login.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="login.email"></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="10.4" width="15.6" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg><input class="input-field" id="flxPassword" name="password" type="password" placeholder="Password" data-i18n-ph="login.password" autocomplete="current-password" aria-label="Password" data-i18n-aria="login.password"><button type="button" class="flx-eye" id="flxEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><p class="flx-status" id="flxStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxLoginBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="login.submit">Login</span></button><button type="button" class="button2" id="flxSignupBtn" data-i18n="login.signup">Sign Up</button></div><button type="button" class="button3" id="flxForgotBtn" data-i18n="login.forgot">Forgot Password</button></form></section><section class="flx-view" id="flxViewSignup" aria-labelledby="signupHeading" hidden><div class="flx-head flx-head--sub"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="signupHeading" data-i18n="signup.heading">계정 만들기</h2><p class="flx-sub" data-i18n="signup.sub">이메일과 비밀번호, 약관 동의만 하면 바로 시작할 수 있습니다.</p></div><form class="flx-form" id="flxSignupForm" novalidate autocomplete="on"><button type="button" class="flx-google" id="flxGoogleSignup" aria-label="Google로 계속하기" data-i18n-aria="auth.google"><svg class="flx-google__ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span class="flx-google__label" data-i18n="auth.google">Google로 계속하기</span></button><div class="flx-or" role="separator" aria-label="또는" data-i18n-aria="auth.googleOr"><span data-i18n="auth.googleOr">또는</span></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxSignupEmail" name="email" type="email" placeholder="Email" data-i18n-ph="signup.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="signup.email"></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="10.4" width="15.6" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg><input class="input-field" id="flxSignupPassword" name="new-password" type="password" placeholder="Password" data-i18n-ph="signup.password" autocomplete="new-password" aria-label="Password" data-i18n-aria="signup.password"><button type="button" class="flx-eye" id="flxSignupEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l7 2.7v5.2c0 4-3 6.6-7 8.1-4-1.5-7-4.1-7-8.1V6.3z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg><input class="input-field" id="flxSignupConfirm" name="confirm-password" type="password" placeholder="Confirm password" data-i18n-ph="signup.confirm" autocomplete="new-password" aria-label="Confirm password" data-i18n-aria="signup.confirm"><button type="button" class="flx-eye" id="flxSignupConfirmEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><div class="flx-agree" id="flxAgree" role="group" aria-label="약관 동의" data-i18n-aria="signup.agreeAria"><label class="flx-agree__all"><span class="zyx-check-wrap" id="flxAgreeAllWrap"><input type="checkbox" class="zyx-check" id="flxAgreeAll"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg><span class="zyx-check-dash" aria-hidden="true"></span></span><span class="flx-agree__text" data-i18n="signup.agreeAll">전체 동의</span></label><div class="flx-agree__list"><div class="flx-agree__row" id="flxAgreeTermsRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreeTerms" data-required="1"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag" data-i18n="signup.tagRequired">[필수]</i><span data-i18n="signup.agreeTerms">만 14세 이상이며 서비스 이용약관에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="service" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="flx-agree__row" id="flxAgreePrivacyRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreePrivacy" data-required="1"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag" data-i18n="signup.tagRequired">[필수]</i><span data-i18n="signup.agreePrivacy">개인정보 수집 및 이용에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="privacy" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="flx-agree__row" id="flxAgreeMarketingRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreeMarketing"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag flx-agree__tag--opt" data-i18n="signup.tagOptional">[선택]</i><span data-i18n="signup.agreeMarketing">투자 인사이트 및 업데이트 알림 수신에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="marketing" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div></div><p class="flx-status" id="flxSignupStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxSignupSubmitBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="signup.submit">가입하기</span></button></div></form><div class="flx-foot"><button type="button" class="flx-back" id="flxBackFromSignup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span data-i18n="auth.back">로그인으로 돌아가기</span></button></div></section><section class="flx-view" id="flxViewForgot" aria-labelledby="forgotHeading" hidden><div class="flx-head flx-head--sub"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="forgotHeading" data-i18n="forgot.heading">비밀번호 재설정</h2><p class="flx-sub" data-i18n="forgot.sub">가입한 이메일로 재설정 링크를 보내 드립니다.</p></div><form class="flx-form" id="flxForgotForm" novalidate autocomplete="on"><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxForgotEmail" name="email" type="email" placeholder="Email" data-i18n-ph="forgot.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="forgot.email"></div><p class="flx-status" id="flxForgotStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxForgotSubmitBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="forgot.submit">재설정 메일 보내기</span></button></div></form><div class="flx-foot"><button type="button" class="flx-back" id="flxBackFromForgot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span data-i18n="auth.back">로그인으로 돌아가기</span></button></div></section></div></div><div class="flx-terms" id="flxTermsModal" role="dialog" aria-modal="true" aria-labelledby="flxTermsTitle" aria-describedby="flxTermsMeta" hidden><div class="flx-terms__scrim" data-terms-close></div><div class="flx-terms__sheet" role="document"><span class="flx-terms__grab" aria-hidden="true"></span><div class="flx-terms__head"><div class="flx-terms__titles"><p class="flx-terms__kicker"><i aria-hidden="true"></i><span>ZYXNE</span></p><h3 class="flx-terms__title" id="flxTermsTitle">서비스 이용약관</h3><p class="flx-terms__meta" id="flxTermsMeta">시행일 2026년 11월 21일 · v1.0</p></div><button type="button" class="flx-terms__close" id="flxTermsClose" aria-label="약관 닫기" data-i18n-aria="terms.closeAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="flx-terms__body" id="flxTermsBody" tabindex="0" role="region" aria-labelledby="flxTermsTitle"></div><div class="flx-terms__foot"><button type="button" class="flx-terms__btn flx-terms__btn--ghost" id="flxTermsDismiss" data-i18n="terms.close">닫기</button><span class="spacer" aria-hidden="true"></span><button type="button" class="flx-terms__btn flx-terms__btn--solid" id="flxTermsAgree" data-i18n="terms.agreeClose">동의하고 닫기</button></div></div></div><div class="chrome-top sticky top-0 z-40"><header class="dash-head"><div class="dash-brand"><h1 class="page-title flx-brand"><svg class="flx-logo flx-logo-head" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg></h1></div><div class="flx-auth" id="flxAuthArea"><div class="zx-bell-wrap"><button type="button" class="zx-bell" id="zxBell" aria-haspopup="dialog" aria-label="가격 알림" title="가격 알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.6a6 6 0 1 0-12 0c0 4.2-1.5 5.6-2.2 6.4-.3.4-.1 1 .5 1h15.4c.6 0 .8-.6.5-1-.7-.8-2.2-2.2-2.2-6.4Z"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/></svg><span class="zx-bell-badge" id="zxBellBadge" hidden></span></button></div><button type="button" class="flx-header-login" id="flxHeaderLogin" onclick="openFlxLogin()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5h3.1A2.4 2.4 0 0 1 20 5.9v12.2a2.4 2.4 0 0 1-2.4 2.4h-3.1"/><path d="M9.8 16.4 15 12 9.8 7.6"/><path d="M15 12H3.6"/></svg><span data-i18n="header.login">로그인</span></button><div class="flx-account" id="flxAccount" hidden><span class="flx-account__mail" id="flxAccountEmail"></span><button type="button" class="flx-header-login flx-header-logout" id="flxHeaderLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5H6.4A2.4 2.4 0 0 0 4 5.9v12.2a2.4 2.4 0 0 0 2.4 2.4h3.1"/><path d="M9.8 16.4 15 12 9.8 7.6"/><path d="M15 12h9"/></svg><span data-i18n="header.logout">로그아웃</span></button></div></div><p class="page-sub" hidden>보유 종목 평가, 지수 히트맵, 시세 차트</p><p id="catalogSyncNote" hidden></p></header><nav class="tab-strip" id="tabStrip" role="tablist" aria-label="대시보드 탭" data-i18n-aria="tabs.aria"><div class="tp-bar" id="tabPillBar"><span class="tp-pill" id="tabPill" aria-hidden="true"></span><button type="button" class="chrome-tab on" id="tab-portfolio" role="tab" aria-selected="true" aria-controls="page-portfolio" onclick="switchTab('portfolio')" data-i18n="tabs.portfolio">포트폴리오</button><button type="button" class="chrome-tab" id="tab-quotes" role="tab" aria-selected="false" aria-controls="page-quotes" onclick="switchTab('quotes')" data-i18n="tabs.quotes">지수</button><button type="button" class="chrome-tab" id="tab-charts" role="tab" aria-selected="false" aria-controls="page-charts" onclick="switchTab('charts')" data-i18n="tabs.charts">종목 차트</button><button type="button" class="chrome-tab" id="tab-settings" role="tab" aria-selected="false" aria-controls="settingsModal" onclick="switchTab('settings')" data-i18n="tabs.settings">설정</button></div></nav><div class="pf-tabs-wrap" id="pfTabsWrap"><nav class="pf-tabs" id="pfTabs" role="tablist" aria-label="포트폴리오 보기">
@@ -5719,6 +5763,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   var BCACHE = 'zxRetBench_v1';
   var BCACHE_TTL = 30 * 60 * 1000;
   var DCACHE_TTL = 6 * 60 * 60 * 1000;
+  var DIV_EPS = 0.00005;
 
   var S = {
     ko: {
@@ -5728,6 +5773,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       benchTitle: '벤치마크 대비', benchSub: '최근 1년',
       mine: '내 포트폴리오', spx: 'S&P 500', ndx: '나스닥',
       benchNote: '현재 보유 비중으로 최근 1년 주가 흐름을 재구성한 추정치예요. 환율 변동은 반영하지 않았어요.',
+      benchPartial: '일부 종목은 1년 시세를 받지 못해 계산에서 뺐어요.',
+      benchShort: '1년 시세가 없는 종목은 상장 이후 기간으로 계산했어요.',
       benchLoading: '지수 시세를 불러오는 중이에요…',
       benchFail: '지수 시세를 불러오지 못했어요.',
       retry: '다시 시도',
@@ -5758,6 +5805,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       benchTitle: 'vs benchmark', benchSub: 'Last 1 year',
       mine: 'My portfolio', spx: 'S&P 500', ndx: 'NASDAQ',
       benchNote: 'Estimated by rebasing today’s weights on the past year of closes. FX moves are excluded.',
+      benchPartial: 'Some holdings had no 1-year history and were left out.',
+      benchShort: 'Holdings without a full year of history use the period since listing.',
       benchLoading: 'Loading index prices…',
       benchFail: 'Could not load index prices.',
       retry: 'Retry',
@@ -5942,14 +5991,15 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
 
   function portRet() {
     if (!bench.data || !bench.data.rets) return null;
-    var rets = bench.data.rets, hs = holdings(), w = 0, acc = 0, used = 0;
+    var rets = bench.data.rets, hs = holdings(), w = 0, acc = 0, used = 0, short = 0;
     hs.forEach(function (h) {
       var s = symOf(h), r = rets[s], v = valK(h);
       if (!s || !isFinite(r) || !(v > 0)) return;
       w += v; acc += v * r; used++;
+      if (bench.data.short && bench.data.short[s]) short++;
     });
     if (!(w > 0)) return null;
-    return { pct: acc / w, used: used, total: hs.length };
+    return { pct: acc / w, used: used, total: hs.length, short: short };
   }
 
   function bmkRow(label, pct, mine, isMine) {
@@ -5975,17 +6025,23 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (bench.busy) html += '<p class="pfv-note">' + esc(T('benchLoading')) + '</p>';
     else if (bench.err) html += '<p class="pfv-note">' + esc(T('benchFail')) +
       '<button type="button" data-bmk-retry>' + esc(T('retry')) + '</button></p>';
+    else if (mine && mine.used < mine.total) html += '<p class="pfv-note">' + esc(T('benchPartial')) +
+      ' (' + mine.used + ' / ' + mine.total + ')</p>';
+    else if (mine && mine.short > 0) html += '<p class="pfv-note">' + esc(T('benchShort')) + '</p>';
     return html;
   }
 
   function oneYearPct(sym) {
     return Promise.resolve(fetchLiveOhlcv(sym, '1y', '1d', false)).then(function (r) {
-      if (!r || !r.success || !r.bars || r.bars.length < 20) return null;
+      if (!r || !r.success || !r.bars || r.bars.length < 2) return null;
       var bars = r.bars.filter(function (b) { var c = Number(b.close); return isFinite(c) && c > 0; });
-      if (bars.length < 20) return null;
+      if (bars.length < 2) return null;
       var a = Number(bars[0].close), z = Number(bars[bars.length - 1].close);
       if (!(a > 0)) return null;
-      return { sym: sym, pct: (z / a - 1) * 100 };
+      // 상장한 지 1년이 안 된 종목(AIPO 등)은 있는 구간만으로 계산하고 표시해 둔다
+      var t0 = Number(bars[0].time), t1 = Number(bars[bars.length - 1].time);
+      var days = (isFinite(t0) && isFinite(t1) && t1 > t0) ? (t1 - t0) / 86400 : 400;
+      return { sym: sym, pct: (z / a - 1) * 100, short: days < 300 };
     })['catch'](function () { return null; });
   }
 
@@ -5995,7 +6051,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return syms.sort().join(',');
   }
 
-  function ensureBench(force) {
+  function ensureBench(force, attempt) {
+    attempt = attempt || 0;
     var hs = holdings();
     if (!hs.length) { bench.data = null; bench.err = false; return; }
     var syms = [];
@@ -6003,7 +6060,10 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (!syms.length) return;
     var key = syms.slice().sort().join(',');
     var cached = readJ(BCACHE, null);
-    if (!force && cached && cached.key === key && cached.rets && Date.now() - toNum(cached.at) < BCACHE_TTL) {
+    // 모든 보유 종목 값이 들어 있는 캐시만 쓴다 (예전에 일부만 받아 저장된 캐시 때문에
+    // 「내 포트폴리오」 칸이 비어 보이던 문제)
+    var covered = !!(cached && cached.rets && syms.every(function (s) { return isFinite(cached.rets[s]); }));
+    if (!force && covered && cached.key === key && Date.now() - toNum(cached.at) < BCACHE_TTL) {
       bench.data = cached; bench.err = false; return;
     }
     if (bench.busy) return;
@@ -6012,13 +6072,22 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     var all = syms.concat(['^GSPC', '^IXIC']);
     Promise.resolve(mapPool(all, 4, oneYearPct)).then(function (arr) {
       bench.busy = false;
-      var rets = {};
-      (arr || []).forEach(function (x) { if (x && isFinite(x.pct)) rets[x.sym] = x.pct; });
+      var rets = {}, short = {}, miss = [];
+      (arr || []).forEach(function (x) {
+        if (x && isFinite(x.pct)) { rets[x.sym] = x.pct; if (x.short) short[x.sym] = 1; }
+      });
+      syms.forEach(function (s) { if (!isFinite(rets[s])) miss.push(s); });
       if (!isFinite(rets['^GSPC']) && !isFinite(rets['^IXIC'])) {
         bench.err = true; bench.data = null;
       } else {
-        bench.data = { at: Date.now(), key: key, rets: rets };
-        writeJ(BCACHE, bench.data);
+        bench.data = { at: Date.now(), key: key, rets: rets, short: short, miss: miss.length };
+        // 보유 종목이 하나라도 비면 저장하지 않고 잠시 뒤 한 번 더 받아 본다
+        if (!miss.length) writeJ(BCACHE, bench.data);
+        else if (attempt < 2) {
+          window.setTimeout(function () {
+            if (benchKey() === key) ensureBench(true, attempt + 1);
+          }, 1200 + attempt * 900);
+        }
       }
       if (currentView() === 'returns') renderReturns();
     })['catch'](function () {
@@ -6155,6 +6224,14 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return n > 0 ? Math.round(n) + T('times') : '';
   }
 
+  /* 주당 배당 표시: 0.004 처럼 $0.00 으로 반올림되던 값을 실제 자릿수로 보여 준다 */
+  function perShareTxt(v, cur) {
+    var n = toNum(v);
+    if (cur === 'KRW') return n >= 1 ? krw(n) : '₩ ' + n.toFixed(2);
+    if (n >= 0.01) return usd(n);
+    return '$ ' + n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+  }
+
   /* 한 종목의 배당 요약 (직접 입력 > 자동) */
   function divStats(h) {
     var sym = symOf(h), market = mktOf(h), shares = toNum(h.shares), price = pxOf(h);
@@ -6177,16 +6254,17 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
 
   function divRow(h) {
     var s = divStats(h);
+    var has = s.dps > DIV_EPS;
     var sub = !s.known
       ? '—'
-      : (s.dps > 0
-        ? esc(T('perShare')) + ' ' + esc(s.cur === 'KRW' ? krw(s.dps) : usd(s.dps)) + (s.per ? ' · ' + esc(s.per) : '')
+      : (has
+        ? esc(T('perShare')) + ' ' + esc(perShareTxt(s.dps, s.cur)) + (s.per ? ' · ' + esc(s.per) : '')
         : esc(T('divNone')));
     return '<div class="pfv-row" data-dsym="' + esc(s.sym) + '">' +
       '<span class="pfv-ava">' + esc(avatar(h)) + '</span>' +
       '<div class="pfv-main"><b>' + esc(nameOf(h)) + '</b><i>' + sub + '</i></div>' +
-      '<div class="pfv-end"><b>' + (s.dps > 0 ? esc(krw(s.annualK)) : '—') + '</b>' +
-      '<i class="pfv-flat">' + (s.dps > 0 ? s.yld.toFixed(2) + '%' : '') + '</i></div>' +
+      '<div class="pfv-end"><b>' + (has ? esc(krw(s.annualK)) : '—') + '</b>' +
+      '<i class="pfv-flat">' + (has ? s.yld.toFixed(2) + '%' : '') + '</i></div>' +
       '<button type="button" class="pfv-edit" data-dact="edit" data-sym="' + esc(s.sym) + '" aria-label="' + esc(T('editTitle')) + '">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M4 20h4.2l10-10a2.4 2.4 0 0 0 0-3.4l-.8-.8a2.4 2.4 0 0 0-3.4 0l-10 10Z"/><path d="m14.5 6.5 3 3"/></svg></button>' +
@@ -6204,7 +6282,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       var s = divStats(h);
       totalV += valK(h);
       if (s.known) knownN++;
-      if (s.dps > 0) { totalK += s.annualK; have++; }
+      if (s.dps > DIV_EPS) { totalK += s.annualK; have++; }
       rows += divRow(h);
     });
     var avgYield = totalV > 0 ? (totalK / totalV) * 100 : 0;
@@ -6623,12 +6701,15 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     try { switchTab = w; } catch (e) {}
   }
 
-  /* 지수·차트 탭에서는 하위 탭 바를 감춘다 (:has 미지원 브라우저 대비) */
+  /* 지수·차트 탭에서는 하위 탭 바를 감춘다 (:has 미지원 브라우저 대비).
+     display:none 으로 바로 끄면 접히는 모션이 사라지므로 클래스만 바꾸고
+     높이·투명도는 CSS(.pf-tabs-wrap.is-off)가 260ms 동안 접는다. */
   function paintBarFor(tab) {
     var wrap = $('pfTabsWrap');
     if (!wrap) return;
-    if (tab === 'quotes' || tab === 'charts') wrap.style.display = 'none';
-    else wrap.style.removeProperty('display');
+    var off = (tab === 'quotes' || tab === 'charts');
+    wrap.classList.toggle('is-off', off);
+    wrap.setAttribute('aria-hidden', off ? 'true' : 'false');
   }
 
   function boot() {
