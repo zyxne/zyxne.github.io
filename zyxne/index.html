@@ -2401,25 +2401,6 @@ html[data-theme=light] .mkt-seg button:focus-visible{outline-color:rgba(15,23,42
 }
 @keyframes zx-shimmer{0%,100%{opacity:.55}50%{opacity:1}}
 
-/* ---------- 지수 히트맵 패널 (기본은 접힘) ---------- */
-.mkt-hm{
-  margin-top:10px;border:1px solid var(--lg-border-soft);border-radius:18px;
-  background:var(--lg-grad),var(--lg-fill-soft);box-shadow:var(--lg-inset);
-  padding:4px 14px 14px;overflow:hidden;
-}
-.mkt-hm[hidden]{display:none!important}
-.mkt-hm .mkt-card-h{padding:12px 0 2px}
-.mkt-hm-close{
-  flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;
-  border:0;border-radius:9px;background:var(--lg-row-hover);color:var(--text-2);
-  font-size:12px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;
-}
-.mkt-hm-close svg{width:14px;height:14px}
-.mkt-hm-desc{margin:2px 0 8px;font-size:11px;line-height:1.45;color:var(--text-3);letter-spacing:-.01em}
-.mkt-hm .idx-tabs{margin-bottom:8px}
-.mkt-hm .idx-map{height:400px!important;min-height:300px}
-@media (max-width:400px){.mkt-hm .idx-map{height:360px!important}}
-
 /* ---------- 뉴스 탭 ---------- */
 .nws-chips{
   display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;
@@ -2571,6 +2552,194 @@ html[data-zxdockmin="on"] body.zx-dock-tuck .rb-dock{
   .mkt-skel,.nws-skel .mkt-skel{animation:none}
 }
 
+/* ============================================================================
+   ZYXNE 1.8 — 지수·환율 미니 그래프 · 지수 히트맵 시트 · 실시간 이슈 · 기사 읽기
+   차분한 서피스 + 1px 헤어라인 + tabular 숫자. 장식(글로우·겹카드·형광 배지) 없음.
+   ========================================================================== */
+
+/* ---------- 지수 · 환율 행의 약한 미니 그래프 ---------- */
+.mkt-row .mkt-spark{
+  flex:none;width:54px;height:22px;display:block;
+  opacity:.9;overflow:visible;pointer-events:none;
+}
+.mkt-spark svg{display:block;width:54px;height:22px;overflow:visible}
+@media (max-width:370px){
+  .mkt-row .mkt-spark,.mkt-spark svg{width:46px}
+}
+
+/* ---------- 지수 히트맵: 독립 시트(모달) ---------- */
+#mktHmModal .lg-sheet{
+  width:calc(100vw - 20px);max-width:560px;
+  height:min(86dvh,760px);max-height:90dvh;
+}
+#mktHmModal .lg-head{padding:15px 16px 11px}
+#mktHmModal .lg-head h3{display:flex;align-items:baseline;gap:8px;min-width:0}
+#mktHmTitle{
+  font-size:16px;font-weight:700;letter-spacing:-.03em;color:var(--text);
+  font-variant-numeric:tabular-nums;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.mkt-hm-kicker{flex:none;font-size:11px;font-weight:500;color:var(--text-3);letter-spacing:-.01em}
+#mktHmModal .mkt-hm-body{
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  padding:0 14px 14px;
+}
+#mktHmModal .mkt-hm-desc{margin:0 0 10px;font-size:11px;line-height:1.5;color:var(--text-3)}
+#mktHmModal .idx-tabs{margin:0 0 10px}
+#mktHmModal .idx-map{
+  flex:1 1 auto;height:auto;min-height:min(56dvh,420px);max-height:none;
+  border-radius:12px;border:1px solid var(--lg-border-soft);
+  padding:3px;box-sizing:border-box;
+}
+#mktHmModal .idx-map svg{width:100%;height:100%}
+/* 라이트 테마에서도 차트 캔버스는 어둡게 유지 — 히트맵 타일 색이 어두운 팔레트라서 */
+html[data-theme=light] #mktHmModal .idx-map{
+  background:#0b0c10!important;border-color:rgba(255,255,255,.10)!important;
+}
+html[data-theme=light] #mktHmModal .idx-map rect[fill="#ffffff"]{fill:#0b0c10!important}
+
+/* ---------- 실시간 이슈 TOP 10 ---------- */
+.nws-issues{
+  border:1px solid var(--lg-border-soft);border-radius:16px;
+  background:var(--lg-fill-soft);
+  padding:2px 16px 8px;overflow:hidden;
+}
+.nws-issues-h{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  padding:14px 0 2px;min-width:0;
+}
+.nws-issues-h h3{
+  margin:0;font-size:15px;font-weight:700;letter-spacing:-.028em;color:var(--text);
+  white-space:nowrap;
+}
+#nwsIssueMeta{
+  font-family:var(--font-mono);font-size:11px;color:var(--text-3);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;
+}
+#nwsIssueNote{margin:2px 0 4px;font-size:11px;color:var(--text-3);letter-spacing:-.01em}
+.nws-rank{
+  display:flex;align-items:flex-start;gap:12px;width:100%;min-width:0;
+  padding:12px 0;border-top:1px solid var(--lg-divider);
+  text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.nws-rank:first-of-type{border-top:0}
+.nws-rank:active{opacity:.65}
+.nws-rank-n{
+  flex:none;width:20px;text-align:center;
+  font-family:var(--font-mono);font-size:13px;font-weight:600;line-height:1.4;
+  padding-top:1px;color:var(--text-3);font-variant-numeric:tabular-nums;
+}
+.nws-rank.nws-top .nws-rank-n{color:var(--text);font-weight:700}
+.nws-top1 .nws-rank-n{font-size:15px;color:#e5484d}
+.nws-top2 .nws-rank-n,.nws-top3 .nws-rank-n{font-size:14px}
+.nws-rank-body{flex:1 1 auto;min-width:0;display:block}
+.nws-rank-t{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;font-size:14.5px;font-weight:600;line-height:1.4;
+  letter-spacing:-.025em;color:var(--text);
+}
+.nws-rank-sub{
+  display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0;
+  font-family:var(--font-mono);font-size:11px;font-weight:400;
+  color:var(--text-3);font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.nws-rank-sub .dot{width:2px;height:2px;border-radius:50%;background:var(--text-3);flex:none;opacity:.7}
+.nws-rank-tag{
+  flex:none;margin-top:1px;font-style:normal;font-size:11px;font-weight:500;letter-spacing:-.01em;
+  padding:2px 8px;border-radius:999px;
+  border:1px solid var(--lg-border-soft);background:transparent;color:var(--text-3);
+}
+.nws-rank-skel{gap:10px}
+.nws-rank-skel .mkt-skel{display:block}
+
+/* ---------- 뉴스 리스트 ---------- */
+.nws-sec{
+  margin:2px 0 0;padding:0 2px;font-size:12px;font-weight:600;
+  letter-spacing:-.02em;color:var(--text-3);
+}
+.nws-item{display:flex;gap:12px;align-items:flex-start;padding:14px 0}
+.nws-body{flex:1 1 auto;min-width:0;display:block}
+.nws-thumb{
+  flex:none;width:72px;height:54px;border-radius:9px;overflow:hidden;
+  background:var(--lg-row-hover);
+}
+.nws-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.nws-ttl{font-size:15px;font-weight:600;line-height:1.42}
+.nws-sum{color:var(--text-3)}
+@media (max-width:360px){
+  .nws-thumb{width:64px;height:50px}
+  .nws-ttl{font-size:14.5px}
+}
+
+/* ---------- 앱 안 기사 읽기 시트 ---------- */
+#nwsReadModal .lg-sheet{
+  width:calc(100vw - 16px);max-width:600px;max-height:92dvh;
+}
+#nwsReadModal .lg-head{padding:13px 14px 9px}
+.nws-read-kicker{
+  flex:1 1 auto;min-width:0;font-size:12px;font-weight:600;letter-spacing:-.01em;
+  color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#nwsReadModal .nws-read-body{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;padding:0 16px 18px;
+}
+.nws-read-hero{
+  margin:0 0 12px;border-radius:12px;overflow:hidden;
+  background:var(--lg-row-hover);aspect-ratio:16/9;
+}
+.nws-read-hero[hidden]{display:none!important}
+.nws-read-hero img{display:block;width:100%;height:100%;object-fit:cover}
+#nwsReadTitle{
+  margin:0;font-size:20px;font-weight:700;line-height:1.36;
+  letter-spacing:-.032em;color:var(--text);
+}
+.nws-read-meta{
+  margin:7px 0 0;font-family:var(--font-mono);font-size:11px;
+  letter-spacing:-.01em;color:var(--text-3);font-variant-numeric:tabular-nums;
+}
+.nws-read-text{margin-top:14px;font-size:14.5px;line-height:1.66;letter-spacing:-.012em;color:var(--text-2)}
+.nws-read-p{margin:0 0 12px}
+.nws-read-p:last-child{margin-bottom:0}
+.nws-read-skel{
+  display:block;height:70px;border-radius:10px;background:var(--lg-row-hover);
+  animation:zx-shimmer 1.4s ease-in-out infinite;
+}
+.nws-read-note{
+  margin:12px 0 0;padding:9px 0 0;border-top:1px solid var(--lg-divider);
+  font-size:11.5px;line-height:1.55;letter-spacing:-.01em;
+  color:var(--text-3);background:transparent;
+}
+.nws-read-note[hidden]{display:none!important}
+.nws-read-rel{margin-top:16px;border-top:1px solid var(--lg-divider);padding-top:12px}
+.nws-read-rel[hidden]{display:none!important}
+.nws-read-rel-h{margin:0 0 4px;font-size:11.5px;font-weight:600;letter-spacing:-.01em;color:var(--text-3)}
+.nws-read-rel-item{
+  display:block;width:100%;text-align:left;padding:10px 0;margin:0;
+  border:0;border-top:1px solid var(--lg-divider);background:transparent;
+  color:inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.nws-read-rel-item:first-of-type{border-top:0}
+.nws-read-rel-t{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font-size:13px;font-weight:500;line-height:1.42;letter-spacing:-.02em;color:var(--text-2);
+}
+.nws-read-rel-m{
+  display:flex;align-items:center;gap:6px;margin-top:3px;
+  font-family:var(--font-mono);font-size:11px;color:var(--text-3);
+  font-variant-numeric:tabular-nums;
+}
+.nws-read-rel-m .dot{width:2px;height:2px;border-radius:50%;background:var(--text-3);flex:none;opacity:.7}
+.nws-read-src{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:18px;height:44px;border-radius:12px;
+  border:1px solid var(--lg-border-soft);background:transparent;color:var(--text-2);
+  font-size:13px;font-weight:500;letter-spacing:-.01em;text-decoration:none;
+}
+.nws-read-src:active{opacity:.65}
+
 </style>
 </head><body class="bg-slate-900 text-slate-100 min-h-screen"><div id="zxBootVeil" aria-hidden="true"><div class="zx-boot-inner"><svg class="zx-boot-logo" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><span class="zx-boot-bar"><i></i></span></div></div><script id="zxSessionGate">(function(){try{var d=document.documentElement,h=!1;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);k&&0===k.indexOf("sb-")&&k.indexOf("auth-token")>-1&&(h=!0)}}catch(e){}if(!h){d.classList.add("zx-nosession");try{new MutationObserver(function(){try{window.flxIsSignedIn&&window.flxIsSignedIn()&&d.classList.remove("zx-nosession")}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]})}catch(e){}}}catch(e){}})();</script><svg class="flx-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="flxEmDark" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10e8a6"/><stop offset="1" stop-color="#00d4aa"/></linearGradient><linearGradient id="flxEmLight" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg><div id="flxLogin" class="flx-login is-anim" role="dialog" aria-modal="true" aria-labelledby="heading" hidden aria-hidden="true"><div class="flx-scrim"></div><div class="flx-aura" aria-hidden="true"></div><div class="flx-card" id="flxCard"><section class="flx-view is-on" id="flxViewLogin" aria-labelledby="heading"><div class="flx-head"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="heading" data-i18n="login.heading">Login</h2></div><form class="flx-form" id="flxLoginForm" novalidate autocomplete="on"><button type="button" class="flx-google" id="flxGoogleLogin" aria-label="Google로 계속하기" data-i18n-aria="auth.google"><svg class="flx-google__ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span class="flx-google__label" data-i18n="auth.google">Google로 계속하기</span></button><div class="flx-or" role="separator" aria-label="또는" data-i18n-aria="auth.googleOr"><span data-i18n="auth.googleOr">또는</span></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxUser" name="email" type="email" placeholder="Email" data-i18n-ph="login.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="login.email"></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="10.4" width="15.6" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg><input class="input-field" id="flxPassword" name="password" type="password" placeholder="Password" data-i18n-ph="login.password" autocomplete="current-password" aria-label="Password" data-i18n-aria="login.password"><button type="button" class="flx-eye" id="flxEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><p class="flx-status" id="flxStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxLoginBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="login.submit">Login</span></button><button type="button" class="button2" id="flxSignupBtn" data-i18n="login.signup">Sign Up</button></div><button type="button" class="button3" id="flxForgotBtn" data-i18n="login.forgot">Forgot Password</button></form></section><section class="flx-view" id="flxViewSignup" aria-labelledby="signupHeading" hidden><div class="flx-head flx-head--sub"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="signupHeading" data-i18n="signup.heading">계정 만들기</h2><p class="flx-sub" data-i18n="signup.sub">이메일과 비밀번호, 약관 동의만 하면 바로 시작할 수 있습니다.</p></div><form class="flx-form" id="flxSignupForm" novalidate autocomplete="on"><button type="button" class="flx-google" id="flxGoogleSignup" aria-label="Google로 계속하기" data-i18n-aria="auth.google"><svg class="flx-google__ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span class="flx-google__label" data-i18n="auth.google">Google로 계속하기</span></button><div class="flx-or" role="separator" aria-label="또는" data-i18n-aria="auth.googleOr"><span data-i18n="auth.googleOr">또는</span></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxSignupEmail" name="email" type="email" placeholder="Email" data-i18n-ph="signup.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="signup.email"></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="10.4" width="15.6" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg><input class="input-field" id="flxSignupPassword" name="new-password" type="password" placeholder="Password" data-i18n-ph="signup.password" autocomplete="new-password" aria-label="Password" data-i18n-aria="signup.password"><button type="button" class="flx-eye" id="flxSignupEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l7 2.7v5.2c0 4-3 6.6-7 8.1-4-1.5-7-4.1-7-8.1V6.3z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg><input class="input-field" id="flxSignupConfirm" name="confirm-password" type="password" placeholder="Confirm password" data-i18n-ph="signup.confirm" autocomplete="new-password" aria-label="Confirm password" data-i18n-aria="signup.confirm"><button type="button" class="flx-eye" id="flxSignupConfirmEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><div class="flx-agree" id="flxAgree" role="group" aria-label="약관 동의" data-i18n-aria="signup.agreeAria"><label class="flx-agree__all"><span class="zyx-check-wrap" id="flxAgreeAllWrap"><input type="checkbox" class="zyx-check" id="flxAgreeAll"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg><span class="zyx-check-dash" aria-hidden="true"></span></span><span class="flx-agree__text" data-i18n="signup.agreeAll">전체 동의</span></label><div class="flx-agree__list"><div class="flx-agree__row" id="flxAgreeTermsRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreeTerms" data-required="1"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag" data-i18n="signup.tagRequired">[필수]</i><span data-i18n="signup.agreeTerms">만 14세 이상이며 서비스 이용약관에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="service" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="flx-agree__row" id="flxAgreePrivacyRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreePrivacy" data-required="1"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag" data-i18n="signup.tagRequired">[필수]</i><span data-i18n="signup.agreePrivacy">개인정보 수집 및 이용에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="privacy" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="flx-agree__row" id="flxAgreeMarketingRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreeMarketing"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag flx-agree__tag--opt" data-i18n="signup.tagOptional">[선택]</i><span data-i18n="signup.agreeMarketing">투자 인사이트 및 업데이트 알림 수신에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="marketing" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div></div><p class="flx-status" id="flxSignupStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxSignupSubmitBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="signup.submit">가입하기</span></button></div></form><div class="flx-foot"><button type="button" class="flx-back" id="flxBackFromSignup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span data-i18n="auth.back">로그인으로 돌아가기</span></button></div></section><section class="flx-view" id="flxViewForgot" aria-labelledby="forgotHeading" hidden><div class="flx-head flx-head--sub"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="forgotHeading" data-i18n="forgot.heading">비밀번호 재설정</h2><p class="flx-sub" data-i18n="forgot.sub">가입한 이메일로 재설정 링크를 보내 드립니다.</p></div><form class="flx-form" id="flxForgotForm" novalidate autocomplete="on"><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxForgotEmail" name="email" type="email" placeholder="Email" data-i18n-ph="forgot.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="forgot.email"></div><p class="flx-status" id="flxForgotStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxForgotSubmitBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="forgot.submit">재설정 메일 보내기</span></button></div></form><div class="flx-foot"><button type="button" class="flx-back" id="flxBackFromForgot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span data-i18n="auth.back">로그인으로 돌아가기</span></button></div></section></div></div><div class="flx-terms" id="flxTermsModal" role="dialog" aria-modal="true" aria-labelledby="flxTermsTitle" aria-describedby="flxTermsMeta" hidden><div class="flx-terms__scrim" data-terms-close></div><div class="flx-terms__sheet" role="document"><span class="flx-terms__grab" aria-hidden="true"></span><div class="flx-terms__head"><div class="flx-terms__titles"><p class="flx-terms__kicker"><i aria-hidden="true"></i><span>ZYXNE</span></p><h3 class="flx-terms__title" id="flxTermsTitle">서비스 이용약관</h3><p class="flx-terms__meta" id="flxTermsMeta">시행일 2026년 12월 5일 · v1.1</p></div><button type="button" class="flx-terms__close" id="flxTermsClose" aria-label="약관 닫기" data-i18n-aria="terms.closeAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="flx-terms__body" id="flxTermsBody" tabindex="0" role="region" aria-labelledby="flxTermsTitle"></div><div class="flx-terms__foot"><button type="button" class="flx-terms__btn flx-terms__btn--ghost" id="flxTermsDismiss" data-i18n="terms.close">닫기</button><span class="spacer" aria-hidden="true"></span><button type="button" class="flx-terms__btn flx-terms__btn--solid" id="flxTermsAgree" data-i18n="terms.agreeClose">동의하고 닫기</button></div></div></div><div class="chrome-top sticky top-0 z-40"><header class="dash-head"><div class="dash-brand"><h1 class="page-title flx-brand"><svg class="flx-logo flx-logo-head" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg></h1></div><div class="flx-auth" id="flxAuthArea"><button type="button" class="zx-bell zx-hsearch" id="zxSearchBtn" aria-haspopup="dialog" aria-label="종목 검색" title="종목 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="zx-bell-wrap"><button type="button" class="zx-bell" id="zxBell" aria-haspopup="dialog" aria-label="가격 알림" title="가격 알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.6a6 6 0 1 0-12 0c0 4.2-1.5 5.6-2.2 6.4-.3.4-.1 1 .5 1h15.4c.6 0 .8-.6.5-1-.7-.8-2.2-2.2-2.2-6.4Z"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/></svg><span class="zx-bell-badge" id="zxBellBadge" hidden></span></button></div><button type="button" class="flx-header-login" id="flxHeaderLogin" onclick="openFlxLogin()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5h3.1A2.4 2.4 0 0 1 20 5.9v12.2a2.4 2.4 0 0 1-2.4 2.4h-3.1"/><path d="M9.8 16.4 15 12 9.8 7.6"/><path d="M15 12H3.6"/></svg><span data-i18n="header.login">로그인</span></button><div class="flx-account" id="flxAccount" hidden><span class="flx-account__mail" id="flxAccountEmail"></span><button type="button" class="flx-header-login flx-header-logout" id="flxHeaderLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5H6.4A2.4 2.4 0 0 0 4 5.9v12.2a2.4 2.4 0 0 0 2.4 2.4h3.1"/><path d="M9.8 16.4 15 12 9.8 7.6"/><path d="M15 12h9"/></svg><span data-i18n="header.logout">로그아웃</span></button></div></div><p class="page-sub" hidden>보유 종목 평가, 지수 히트맵, 시세 차트</p><p id="catalogSyncNote" hidden></p></header><nav class="tab-strip" id="tabStrip" role="tablist" aria-label="대시보드 탭" data-i18n-aria="tabs.aria"><div class="tp-bar" id="tabPillBar"><span class="tp-pill" id="tabPill" aria-hidden="true"></span><button type="button" class="chrome-tab on" id="tab-portfolio" role="tab" aria-selected="true" aria-controls="page-portfolio" onclick="switchTab('portfolio')" data-i18n="tabs.portfolio">포트폴리오</button><button type="button" class="chrome-tab" id="tab-quotes" role="tab" aria-selected="false" aria-controls="page-quotes" onclick="switchTab('quotes')" data-i18n="tabs.quotes">지수</button><button type="button" class="chrome-tab" id="tab-news" role="tab" aria-selected="false" aria-controls="page-news" onclick="switchTab('news')" data-i18n="tabs.news">뉴스</button><button type="button" class="chrome-tab" id="tab-charts" role="tab" aria-selected="false" aria-controls="page-charts" onclick="switchTab('charts')" data-i18n="tabs.charts">종목 차트</button><button type="button" class="chrome-tab" id="tab-settings" role="tab" aria-selected="false" aria-controls="settingsModal" onclick="switchTab('settings')" data-i18n="tabs.settings">설정</button></div></nav></div><main class="max-w-7xl mx-auto py-6 space-y-8"><div class="tab-viewport" id="tabViewport"><div class="tab-track" id="tabTrack"><div id="page-portfolio" class="tab-page space-y-6"><section id="statGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"><div class="stat-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 backdrop-blur shadow-sm"><div class="stat-head flex justify-between items-center text-slate-400 mb-2"><span class="stat-label" data-i18n="stat.totalValue">총 평가 금액</span><i data-lucide="wallet"></i></div><div id="totalValue" class="stat-value text-2xl font-bold font-mono tracking-tight text-white">₩ 0</div><div class="stat-sub text-xs text-slate-400 mt-2 flex items-center gap-1.5"><span data-i18n="stat.totalCost">총 투자원금:</span><span id="totalCost" class="font-mono text-slate-300">₩ 0</span></div></div><div class="stat-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 backdrop-blur shadow-sm"><div class="stat-head flex justify-between items-center text-slate-400 mb-2"><span class="stat-label" data-i18n="stat.totalProfit">총 평가 손익</span><i data-lucide="pie-chart"></i></div><div id="totalProfit" class="stat-value text-2xl font-bold font-mono tracking-tight">₩ 0</div><div class="stat-sub text-xs text-slate-400 mt-2 flex items-center gap-1.5"><span data-i18n="stat.totalReturn">전체 수익률:</span><span id="totalReturnRate" class="font-mono font-semibold">0.00%</span></div></div><div class="stat-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 backdrop-blur shadow-sm"><div class="stat-head flex justify-between items-center text-slate-400 mb-2"><span class="stat-label" data-i18n="stat.kr">국내 주식</span><span class="stat-label">KRW</span></div><div id="krValue" class="stat-value text-2xl font-bold font-mono tracking-tight text-slate-100">₩ 0</div><div class="stat-sub text-xs text-slate-400 mt-2 flex items-center gap-1.5"><span data-i18n="stat.krProfit">국내 손익:</span><span id="krProfit" class="font-mono">₩ 0 (0.0%)</span></div></div><div class="stat-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 backdrop-blur shadow-sm"><div class="stat-head flex justify-between items-center text-slate-400 mb-2"><span class="stat-label" data-i18n="stat.us">미국 주식</span><span class="stat-label">USD</span></div><div id="usValue" class="stat-value text-2xl font-bold font-mono tracking-tight text-slate-100">$ 0</div><div class="stat-sub text-xs text-slate-400 mt-2 flex items-center gap-1.5"><span data-i18n="stat.usKrw">원화 환산:</span><span id="usValueKrw" class="font-mono text-slate-300">₩ 0</span></div></div></section>
 <section id="pfEntryCard" class="pf-entry" aria-label="수익률 · 배당 · 매매일지 바로가기">
@@ -2610,12 +2779,6 @@ html[data-zxdockmin="on"] body.zx-dock-tuck .rb-dock{
       <div class="mkt-card-h"><b>주요 지수</b><span class="mkt-sync" id="indexSyncStatus">○ 시세 대기</span></div>
       <div class="mkt-list" id="mktIndexList"></div>
     </div>
-    <div class="mkt-hm" id="mktHmPanel" hidden>
-      <div class="mkt-card-h"><b>지수 히트맵</b><button type="button" class="mkt-hm-close" id="mktHmClose" aria-label="히트맵 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <p class="mkt-hm-desc">칸 크기는 지수 안 비중, 색은 전일 대비 등락입니다. 상승은 빨강, 하락은 파랑입니다.</p>
-      <div id="indexMapTabs" class="idx-tabs"></div>
-      <div class="idx-map" id="indexHeatmap"><div class="hm-empty">구성종목을 불러오는 중…</div></div>
-    </div>
     <section id="zxFreeAdSlotIndices" class="zx-ad" role="complementary" aria-label="광고" hidden>
   <div class="zx-ad-in">
     <span class="zx-ad-pill" aria-hidden="true">AD</span>
@@ -2639,13 +2802,19 @@ html[data-zxdockmin="on"] body.zx-dock-tuck .rb-dock{
 </div><div id="page-news" class="tab-page space-y-6">
   <div class="nws-head">
     <div>
-      <h2 class="nws-title" id="nwsTitle">블룸버그 뉴스</h2>
+      <h2 class="nws-title" id="nwsTitle">뉴스</h2>
       <p class="nws-meta" id="nwsMeta">—</p>
     </div>
     <button type="button" class="nws-refresh" id="nwsRefresh" aria-label="새로고침" title="새로고침">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9"/><path d="M4 4v4h4M20 20v-4h-4"/></svg>
     </button>
   </div>
+  <section class="nws-issues" aria-labelledby="nwsIssueH">
+    <div class="nws-issues-h"><h3 id="nwsIssueH">실시간 이슈</h3><span id="nwsIssueMeta">—</span></div>
+    <p id="nwsIssueNote">발행량·최신성 기준</p>
+    <div id="nwsIssueList" aria-live="polite"></div>
+  </section>
+  <p class="nws-sec" id="nwsSecTitle">블룸버그 뉴스</p>
   <div class="nws-chips" id="nwsChips" role="tablist" aria-label="뉴스 카테고리">
     <button type="button" role="tab" data-cat="markets" aria-selected="true" class="nws-chip on">마켓</button>
     <button type="button" role="tab" data-cat="tech" aria-selected="false" class="nws-chip">테크</button>
@@ -2663,6 +2832,38 @@ html[data-zxdockmin="on"] body.zx-dock-tuck .rb-dock{
     </div>
     <div id="chartCmdWrap" class="cb-wrap"><div id="chartCmd" class="cb-root"><button type="button" id="chartCmdBtn" class="cb-trigger" aria-expanded="false" aria-keyshortcuts="Control+K"><span class="cb-label" data-i18n="charts.search">종목 검색</span><span class="cb-keys" aria-hidden="true"><kbd class="cb-key" id="cbKeyMod">Ctrl</kbd><kbd class="cb-key" id="cbKeyK">K</kbd></span></button><div class="cb-field" id="chartCmdField" aria-hidden="true"><svg class="cb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="text" id="chartSearch" placeholder="종목 이름 또는 티커 (삼성전자, 애플, TSLA)" data-i18n-ph="charts.searchPh" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="chartSuggest" oninput="onChartQuery(this.value)" onkeydown="onChartSuggestKey(event)" class="cb-input"><kbd class="cb-key cb-esc" aria-hidden="true">Esc</kbd></div></div><div id="chartSuggest" class="hidden absolute z-50 left-0 right-0 mt-1 bg-slate-800 border border-slate-600 rounded-xl overflow-hidden shadow-xl"></div></div>
     <p class="zx-ss-hint">종목 이름이나 티커를 입력하고 결과를 누르면 차트가 열립니다.</p>
+  </div>
+</div>
+<div id="mktHmModal" class="lg-modal hidden" role="dialog" aria-modal="true" aria-labelledby="mktHmTitle" aria-hidden="true">
+  <div class="lg-scrim" data-lg-close></div>
+  <div class="lg-sheet">
+    <div class="lg-head">
+      <h3 id="mktHmHead"><span id="mktHmTitle">S&amp;P 500</span><span class="mkt-hm-kicker">히트맵</span></h3>
+      <button type="button" class="lg-close" id="mktHmClose" aria-label="히트맵 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="lg-body mkt-hm-body">
+      <p class="mkt-hm-desc" id="mktHmDesc">칸 크기는 지수 안 비중, 색은 전일 대비 등락입니다. 상승은 빨강, 하락은 파랑입니다.</p>
+      <div id="indexMapTabs" class="idx-tabs"></div>
+      <div class="idx-map" id="indexHeatmap"><div class="hm-empty">구성종목을 불러오는 중…</div></div>
+    </div>
+  </div>
+</div>
+<div id="nwsReadModal" class="lg-modal hidden" role="dialog" aria-modal="true" aria-labelledby="nwsReadTitle" aria-hidden="true">
+  <div class="lg-scrim" data-lg-close></div>
+  <div class="lg-sheet">
+    <div class="lg-head">
+      <span class="nws-read-kicker" id="nwsReadKick">Bloomberg</span>
+      <button type="button" class="lg-close" id="nwsReadClose" aria-label="기사 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="lg-body nws-read-body">
+      <div class="nws-read-hero" id="nwsReadHero" hidden><img id="nwsReadImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" decoding="async"></div>
+      <h3 id="nwsReadTitle"></h3>
+      <p class="nws-read-meta" id="nwsReadMeta"></p>
+      <div class="nws-read-text" id="nwsReadText"></div>
+      <p class="nws-read-note" id="nwsReadNote" hidden></p>
+      <div class="nws-read-rel" id="nwsReadRelated" hidden></div>
+      <a class="nws-read-src" id="nwsReadSrc" target="_blank" rel="noopener noreferrer"><span id="nwsReadSrcTxt">원문 열기</span><span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </div>
 <div id="settingsModal" class="lg-modal hidden" role="dialog" aria-modal="true" aria-labelledby="spTitle"><div class="lg-scrim" data-lg-close></div><div class="lg-sheet" id="settingsPanel"><div class="sp-head"><button type="button" class="sp-back" id="spBack" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span id="spBackLabel" data-i18n="settings.title">설정</span></button><span class="sp-title" id="spTitle" data-i18n="settings.title">설정</span><button type="button" class="lg-close sp-close" onclick="closeSettings()" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sp-body" id="spBody"><div class="sp-page sp-top" id="spPageRoot"><section class="sp-sec"><ul class="sp-list"><li><button type="button" class="sp-row sp-account-row" id="spAccountRow" aria-label="계정"><span class="sp-avatar" id="spAvatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12.4a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Z"/><path d="M4.6 20.2c.9-3.6 3.8-5.6 7.4-5.6s6.5 2 7.4 5.6"/></svg></span><span class="sp-txt"><span class="sp-label" id="spAccountLabel" data-i18n="settings.signIn">로그인</span><span class="sp-sub" id="spAccountSub" data-i18n="settings.signInDesc">Zyxne 계정에 로그인합니다.</span></span><svg class="sp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li><li id="zxCloudRow" hidden><div class="sp-row"><span class="zx-cloud-dot" id="zxCloudDot" data-state="idle" aria-hidden="true"></span><span class="sp-txt"><span class="sp-label" id="zxCloudLabel" data-i18n="settings.cloud.title">클라우드 동기화</span><span class="sp-sub" id="zxCloudStatus" role="status" aria-live="polite" data-i18n="settings.cloud.off">로그인하면 기기와 상관없이 저장됩니다.</span></span></div></li></ul></section><section class="sp-sec" id="zxLookSec">
@@ -7997,6 +8198,26 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
   function isNative() { try { return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)); } catch (e) { return false; } }
 
+  function hash32(s) {
+    var h = 2166136261, i, n = String(s || '');
+    for (i = 0; i < n.length; i++) { h ^= n.charCodeAt(i); h = Math.imul ? Math.imul(h, 16777619) : ((h * 16777619) >>> 0); }
+    return (h >>> 0).toString(36);
+  }
+  function lsJson(key, dflt) {
+    try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v && typeof v === 'object' ? v : dflt; } catch (e) { return dflt; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) {}
+    /* 용량 초과: 캐시부터 비우고 한 번 더 시도한다 */
+    try {
+      ['zx_ntr_v1', 'zx_mkt_spark_v1', 'zx_news_img_v1'].forEach(function (k) { localStorage.removeItem(k); });
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('zx_news_v1_') === 0) localStorage.removeItem(k); });
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e2) { return false; }
+  }
+  function fmtText(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+
   /* ==========================================================================
      1. 시장 탭 (#page-quotes) — 지수 · 환율 · 종목 세그먼트
      ========================================================================== */
@@ -8024,6 +8245,119 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
   function segSave(v) { try { localStorage.setItem(MKT_SEG_KEY, v); } catch (e) {} }
 
+  /* --------------------------------------------------------------------------
+     1b. 지수 · 환율 행의 약한 미니 그래프 (은은한 스파크라인)
+         실제 시세 히스토리(카드 spark · 캐시)를 먼저 쓰고, 없으면 등락 방향을
+         반영한 잔잔한 fallback 곡선을 그린다. 색은 언어별 상승/하락 규칙을 따른다.
+     -------------------------------------------------------------------------- */
+  var SPARK_KEY = 'zx_mkt_spark_v1';
+  var SPARK = { map: null, at: 0, busy: false, saveT: 0 };
+
+  function sparkMap() {
+    if (!SPARK.map) SPARK.map = lsJson(SPARK_KEY, {});
+    return SPARK.map;
+  }
+  function sparkSave() {
+    if (SPARK.saveT) return;
+    SPARK.saveT = window.setTimeout(function () { SPARK.saveT = 0; lsSet(SPARK_KEY, sparkMap()); }, 800);
+  }
+  function sparkId(card) { return String((card && (card.id || card.symbol)) || ''); }
+  function sparkSeed(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h || 7;
+  }
+  function sparkFallback(card) {
+    var seed = sparkSeed(sparkId(card) + '|' + String(card && card.pct || '') + '|' + String(card && card.live || ''));
+    var n = 32, v = [], walk = 0, i;
+    var pct = Math.abs(num(card && card.pct) || 1.1);
+    var dir = (card && card.live) ? (card.isUp ? 1 : -1) : 1;
+    var drift = dir * Math.min(2.6, Math.max(.35, pct)) / 100;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for (i = 0; i < n; i++) {
+      walk = walk * .68 + (rnd() - .5) * .022;
+      v.push(100 * (1 + drift * (i / (n - 1)) + walk));
+    }
+    return v;
+  }
+  function sparkSeries(card) {
+    var id = sparkId(card), arr = [], m = sparkMap()[id];
+    if (card && card.spark && card.spark.length > 1) {
+      arr = card.spark.slice(-40).map(Number).filter(function (x) { return isFinite(x); });
+      if (arr.length > 1 && (!m || !m.v || m.v.length < 2)) { sparkMap()[id] = { v: arr, at: Date.now() }; sparkSave(); }
+    } else if (m && m.v && m.v.length > 1) arr = m.v.slice(-40);
+    var real = arr.length > 1;
+    if (!real) arr = sparkFallback(card);
+    var up = real ? (arr[arr.length - 1] >= arr[0]) : !!(card && card.live && card.isUp);
+    return { v: arr, up: up, real: real };
+  }
+  function sparkTone(card, up) {
+    if (!(card && card.live)) {
+      var light = false;
+      try { light = root.getAttribute('data-theme') === 'light'; } catch (e) {}
+      return light ? { c: '#7b818a', o: .52 } : { c: '#9aa0a6', o: .42 };
+    }
+    var c = '#8a8f98';
+    try { c = up ? (window.zxSem ? window.zxSem.up() : '#f04452') : (window.zxSem ? window.zxSem.down() : '#3182f6'); } catch (e) {}
+    return { c: c, o: .60 };
+  }
+  function sparkSvg(card) {
+    var ser = sparkSeries(card), v = ser.v, n = v.length;
+    if (n < 2) return '';
+    var min = v[0], max = v[0], i;
+    for (i = 1; i < n; i++) { if (v[i] < min) min = v[i]; if (v[i] > max) max = v[i]; }
+    var span = (max - min) || 1, W = 54, H = 22, pad = 2.6;
+    var pts = [], area = [];
+    for (i = 0; i < n; i++) {
+      var x = (i / (n - 1)) * W;
+      var y = H - pad - ((v[i] - min) / span) * (H - pad * 2);
+      pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+      area.push(x.toFixed(1) + ',' + y.toFixed(1));
+    }
+    var tone = sparkTone(card, ser.up);
+    var band = 'M0,' + (H - 1) + ' L' + area.join(' L') + ' L' + W + ',' + (H - 1) + ' Z';
+    return '<svg class="mkt-spark-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<path d="' + band + '" fill="' + tone.c + '" fill-opacity=".10" stroke="none"/>' +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + tone.c + '" stroke-opacity="' + tone.o + '" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  function rowSpark(card) {
+    var s = el('span', 'mkt-spark');
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = sparkSvg(card);
+    return s;
+  }
+  var SPARK_TTL = 15 * 60 * 1000;
+  function sparkNeedFetch() {
+    var now = Date.now(), m = sparkMap(), need = [];
+    var cards = (window.zxMarketIndices || []).filter(function (c) { return IDX_MAP[c.id]; }).concat(window.zxFxRates || []);
+    cards.forEach(function (c) {
+      if (!c || !c.symbol) return;
+      var e = m[sparkId(c)];
+      if (!e || !e.v || e.v.length < 6 || now - (e.at || 0) > SPARK_TTL) need.push(c);
+    });
+    return need;
+  }
+  function sparkFetch() {
+    if (SPARK.busy || Date.now() - SPARK.at < 8 * 60 * 1000) return;
+    if (typeof window.fetchLiveTickerQuote !== 'function' || typeof window.mapPool !== 'function') return;
+    var need = sparkNeedFetch();
+    if (!need.length) return;
+    SPARK.busy = true; SPARK.at = Date.now();
+    window.mapPool(need.slice(0, 8), 2, function (c) {
+      return window.fetchLiveTickerQuote(c.symbol, '5d').then(function (q) {
+        if (q && q.success && q.spark && q.spark.length > 1) {
+          var vals = q.spark.map(Number).filter(function (x) { return isFinite(x); }).slice(-40);
+          if (vals.length > 1) { sparkMap()[sparkId(c)] = { v: vals, at: Date.now() }; sparkSave(); return true; }
+        }
+        return false;
+      }, function () { return false; });
+    }).then(function (res) {
+      SPARK.busy = false;
+      if ((res || []).indexOf(true) > -1 && (MKT.seg === 'idx' || MKT.seg === 'fx')) { try { mktRender(); } catch (e) {} }
+    }, function () { SPARK.busy = false; });
+  }
+
+
   function mktSetSeg(seg, persist) {
     MKT.seg = seg;
     if (persist !== false) segSave(seg);
@@ -8040,8 +8374,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       if (p) p.hidden = k !== seg;
     });
     if (seg !== 'idx') {
-      var hm = $('mktHmPanel');
-      if (hm) hm.hidden = true;
+      var hm = $('mktHmModal');
+      if (hm && !hm.classList.contains('hidden')) mktHmCloseModal();
     }
     mktRender();
   }
@@ -8059,6 +8393,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
 
   function indexRow(card) {
     var row = rowBase(flagOf(card.country), card.name, card.symbol || '');
+    row.appendChild(rowSpark(card));
     var end = el('div', 'mkt-end');
     end.appendChild(el('b', null, card.live ? card.price : '—'));
     var chg = el('i', null, card.live ? (card.pct || '') : L('시세 대기', 'Waiting'));
@@ -8077,6 +8412,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
 
   function fxRow(card) {
     var row = rowBase('💱', card.name, card.unit || card.symbol || '');
+    row.appendChild(rowSpark(card));
     row.setAttribute('data-static', '1');
     var end = el('div', 'mkt-end');
     end.appendChild(el('b', null, card.live ? card.price : '—'));
@@ -8159,6 +8495,24 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return out;
   }
 
+  /* 목록이 그대로면 DOM 을 다시 만들지 않는다 (2.6초 폴링에서 SVG/노드 재생성 방지) */
+  function mktSigOf(seg) {
+    var lang = isEn() ? 'en' : 'ko', th = '';
+    try { th = root.getAttribute('data-theme') || ''; } catch (e) {}
+    var parts = [];
+    if (seg === 'idx') {
+      (window.zxMarketIndices || []).forEach(function (c) {
+        if (!IDX_MAP[c.id]) return;
+        parts.push([c.id, c.price, c.pct, c.live ? 1 : 0, (c.spark && c.spark.length) || 0].join('~'));
+      });
+    } else {
+      (window.zxFxRates || []).forEach(function (c) {
+        parts.push([c.id, c.price, c.pct, c.live ? 1 : 0, (c.spark && c.spark.length) || 0].join('~'));
+      });
+    }
+    return lang + '|' + th + '|' + parts.join('|');
+  }
+
   function mktRender() {
     var mt = $('mktTitle');
     if (mt) mt.textContent = L('시장', 'Market');
@@ -8171,10 +8525,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }
     var cap = doc.querySelector('#mktPanel-idx .mkt-card-h > b');
     if (cap) cap.textContent = L('주요 지수', 'Major indices');
-    var hmT = doc.querySelector('#mktHmPanel .mkt-card-h > b');
-    if (hmT) hmT.textContent = L('지수 히트맵', 'Index heatmap');
-    var hmD = doc.querySelector('.mkt-hm-desc');
-    if (hmD) hmD.textContent = L('칸 크기는 지수 안 비중, 색은 전일 대비 등락입니다. 상승은 빨강, 하락은 파랑입니다.', 'Tile size is index weight, color is the daily change.');
+    hmTitleSync();
     var fxC = doc.querySelector('#mktPanel-fx .mkt-card-h > b');
     if (fxC) fxC.textContent = L('주요 환율', 'Major FX');
     var stC = doc.querySelector('#mktPanel-stk .mkt-card-h > b');
@@ -8183,28 +8534,36 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (stS) stS.textContent = L('탭하면 차트', 'Tap for chart');
     var idx = $('mktIndexList');
     if (idx && MKT.seg === 'idx') {
-      idx.textContent = '';
-      var data = (window.zxMarketIndices || []).filter(function (c) { return IDX_MAP[c.id]; });
-      if (!data.length) {
-        for (var i = 0; i < 5; i++) {
-          var sk = el('div', 'mkt-row');
-          var s1 = el('span', 'mkt-flag');
-          var s2 = el('div', 'mkt-main');
-          var a = el('span', 'mkt-skel');
-          a.style.width = '58%';
-          s2.appendChild(a);
-          sk.appendChild(s1); sk.appendChild(s2);
-          idx.appendChild(sk);
+      var sigI = mktSigOf('idx');
+      if (idx.__zxSig !== sigI) {
+        idx.__zxSig = sigI;
+        idx.textContent = '';
+        var data = (window.zxMarketIndices || []).filter(function (c) { return IDX_MAP[c.id]; });
+        if (!data.length) {
+          for (var i = 0; i < 5; i++) {
+            var sk = el('div', 'mkt-row');
+            var s1 = el('span', 'mkt-flag');
+            var s2 = el('div', 'mkt-main');
+            var a = el('span', 'mkt-skel');
+            a.style.width = '58%';
+            s2.appendChild(a);
+            sk.appendChild(s1); sk.appendChild(s2);
+            idx.appendChild(sk);
+          }
+        } else {
+          data.forEach(function (c) { idx.appendChild(indexRow(c)); });
         }
-      } else {
-        data.forEach(function (c) { idx.appendChild(indexRow(c)); });
       }
     }
     var fx = $('mktFxList');
     if (fx && MKT.seg === 'fx') {
-      fx.textContent = '';
-      (window.zxFxRates || []).forEach(function (c) { fx.appendChild(fxRow(c)); });
-      if (!fx.children.length) fx.appendChild(el('p', 'mkt-empty', L('환율 정보를 불러오는 중입니다.', 'Loading FX rates.')));
+      var sigF = mktSigOf('fx');
+      if (fx.__zxSig !== sigF) {
+        fx.__zxSig = sigF;
+        fx.textContent = '';
+        (window.zxFxRates || []).forEach(function (c) { fx.appendChild(fxRow(c)); });
+        if (!fx.children.length) fx.appendChild(el('p', 'mkt-empty', L('환율 정보를 불러오는 중입니다.', 'Loading FX rates.')));
+      }
     }
     var stk = $('mktStockList');
     if (stk && MKT.seg === 'stk') {
@@ -8236,18 +8595,31 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }
   }
 
+  function hmTitleSync() {
+    var t = $('mktHmTitle'), on = doc.querySelector('#indexMapTabs .idx-tab.on');
+    if (t && on) t.textContent = on.textContent || '';
+    var d = $('mktHmDesc');
+    if (d) d.textContent = L('칸 크기는 지수 안 비중, 색은 전일 대비 등락입니다. 상승은 빨강, 하락은 파랑입니다.', 'Tile size is index weight, color is the daily change.');
+  }
+  function mktHmCloseModal() {
+    var m = $('mktHmModal');
+    if (!m) return;
+    try { if (window.lgClose) window.lgClose(m); else m.classList.add('hidden'); } catch (e) { m.classList.add('hidden'); }
+    m.setAttribute('aria-hidden', 'true');
+  }
   function mktOpenHeatmap(id) {
-    var panel = $('mktHmPanel');
-    if (!panel) return;
-    panel.hidden = false;
-    try { if (typeof window.selectIndexMap === 'function') window.selectIndexMap(id); } catch (e) {}
-    try {
-      var btns = doc.querySelectorAll('#indexMapTabs .idx-tab');
-      Array.prototype.forEach.call(btns, function (b) { b.classList.toggle('on', (b.getAttribute('onclick') || '').indexOf("'" + id + "'") > -1); });
-    } catch (e) {}
+    var m = $('mktHmModal');
+    if (!m) return;
+    var card = (window.zxMarketIndices || []).filter(function (c) { return c.id === id; })[0];
+    var t = $('mktHmTitle');
+    if (t && card && card.name) t.textContent = card.name;
+    m.setAttribute('aria-hidden', 'false');
+    try { if (window.lgOpen) window.lgOpen(m); else m.classList.remove('hidden'); } catch (e) { m.classList.remove('hidden'); }
     window.setTimeout(function () {
-      try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-    }, 60);
+      try { if (typeof window.selectIndexMap === 'function') window.selectIndexMap(id); } catch (e) {}
+      try { if (typeof window.renderIndexHeatmap === 'function') window.renderIndexHeatmap(); } catch (e) {}
+      hmTitleSync();
+    }, 90);
   }
 
   function mktBind() {
@@ -8261,11 +8633,28 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         mktSetSeg(b.getAttribute('data-mkt'));
       });
     }
-    var close = $('mktHmClose');
-    if (close) close.addEventListener('click', function () {
-      var p = $('mktHmPanel');
-      if (p) p.hidden = true;
-    });
+    var hm = $('mktHmModal');
+    if (hm) {
+      var close = $('mktHmClose');
+      if (close && !close.__zxHm) { close.__zxHm = 1; close.addEventListener('click', function () { mktHmCloseModal(); }); }
+      if (!hm.__zxHm) {
+        hm.__zxHm = 1;
+        hm.addEventListener('click', function (e) {
+          var t = e.target;
+          if (t && t.closest && t.closest('[data-lg-close]')) mktHmCloseModal();
+          window.setTimeout(hmTitleSync, 120);
+        });
+        /* 타일 → 차트 이동은 기존 동선 그대로. 창만 닫아 준다. */
+        hm.addEventListener('pointerup', function (e) {
+          var t = e.target && e.target.closest ? e.target.closest('[data-tile]') : null;
+          if (!t) return;
+          window.setTimeout(mktHmCloseModal, 40);
+        }, true);
+        doc.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && hm.classList.contains('is-open')) { e.preventDefault(); mktHmCloseModal(); }
+        }, true);
+      }
+    }
     mktSetSeg(segSaved(), false);
     /* 시세는 15초마다 비동기로 들어오므로, 시장 탭이 보이는 동안 목록을 따라 갱신한다 */
     window.setInterval(function () {
@@ -8274,20 +8663,38 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         if (typeof currentTab === 'undefined' || currentTab !== 'quotes') return;
         if (MKT.seg === 'idx') mktRender();
         else if (MKT.seg === 'fx') mktRender();
+        sparkFetch();
       } catch (e) {}
     }, 2600);
   }
 
   /* ==========================================================================
-     2. 뉴스 탭 (#page-news) — 블룸버그 RSS (rss2json → allorigins 폴백)
+     2. 뉴스 탭 (#page-news)
+        - 실시간 이슈 TOP 10 (Google News · Google Trends · Bloomberg)
+        - 블룸버그 RSS (rss2json → allorigins 폴백)
+        - 선택 언어(ko/en) 자동 번역 (localStorage 캐시)
+        - 앱 안에서 읽는 기사 시트 (이미지 + 본문 + 원문 열기)
      ========================================================================== */
   var FEEDS = {
     markets: { url: 'https://feeds.bloomberg.com/markets/news.rss', ko: '마켓', en: 'Markets' },
     tech: { url: 'https://feeds.bloomberg.com/technology/news.rss', ko: '테크', en: 'Tech' },
     wealth: { url: 'https://feeds.bloomberg.com/wealth/news.rss', ko: '자산', en: 'Wealth', fb: 'https://feeds.bloomberg.com/business/news.rss' }
   };
+  /* 한국 뉴스 + 해외 뉴스 다중 소스 (무료 RSS, 3분마다 교차 확인) */
+  var ISSUE_SOURCES = [
+    { id: 'gnews-kr', region: 'kr', name: 'Google News', url: 'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko' },
+    { id: 'hankyung', region: 'kr', name: '한국경제', url: 'https://www.hankyung.com/feed/economy' },
+    { id: 'yna', region: 'kr', name: '연합뉴스', url: 'https://www.yna.co.kr/rss/economy.xml' },
+    { id: 'trends-kr', region: 'kr', name: 'Google Trends', url: 'https://trends.google.com/trending/rss?geo=KR' },
+    { id: 'gnews-us', region: 'gl', name: 'Google News', url: 'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en' },
+    { id: 'bloomberg', region: 'gl', name: 'Bloomberg', url: 'https://feeds.bloomberg.com/markets/news.rss' },
+    { id: 'cnbc', region: 'gl', name: 'CNBC', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
+    { id: 'trends-us', region: 'gl', name: 'Google Trends', url: 'https://trends.google.com/trending/rss?geo=US' }
+  ];
   var NEWS_TTL = 15 * 60 * 1000;
+  var ISSUE_TTL = 3 * 60 * 1000;
   var NEWS = { cat: 'markets', busy: false, at: 0, items: [], note: '', err: null };
+  var ISSUE = { busy: false, at: 0, items: [], lang: '' };
 
   function sortNews(items) {
     return (items || []).slice().sort(function (a, b) { return (b.p || 0) - (a.p || 0); });
@@ -8303,7 +8710,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     } catch (e) { return null; }
   }
   function newsCacheSet(cat, items, at, note) {
-    try { localStorage.setItem('zx_news_v1_' + cat, JSON.stringify({ at: at, items: items, note: note || '' })); } catch (e) {}
+    /* 캐시는 목록 복원용이라 요약을 잘라 두고, 실패하면 저장을 건너뛴다 */
+    var slim = (items || []).slice(0, 20).map(function (x) {
+      return { t: x.t, l: x.l, d: String(x.d || '').slice(0, 900), a: x.a || '', p: x.p || 0, i: x.i || '' };
+    });
+    try { localStorage.setItem('zx_news_v1_' + cat, JSON.stringify({ at: at, items: slim, note: note || '' })); }
+    catch (e) { try { localStorage.removeItem('zx_news_v1_' + cat); } catch (x) {} }
   }
 
   function jget(url, ms) {
@@ -8347,13 +8759,70 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return d && !isNaN(d.getTime()) ? d : null;
   }
 
+  /* 외부 피드의 링크·이미지 주소는 http(s)만 허용한다 (javascript: 등 차단) */
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (u.indexOf('//') === 0) u = 'https:' + u;
+    if (!/^https?:\/\//i.test(u)) return '';
+    return u;
+  }
+
+  /* RSS 항목에서 대표 이미지 뽑기: media:content · media:thumbnail · enclosure · 본문 <img> */
+  function pickImage(it) {
+    var out = '';
+    function take(u) {
+      if (out) return;
+      u = String(u || '').trim();
+      if (!u || /^data:/i.test(u)) return;
+      if (/\.gif($|\?)/i.test(u)) return;
+      u = safeUrl(u);
+      if (!u) return;
+      out = u;
+    }
+    if (!it) return '';
+    take(it.thumbnail);
+    [it['media:content'], it['media:thumbnail'], it.enclosure].forEach(function (e) {
+      if (!e) return;
+      if (typeof e === 'string') take(e);
+      else if (e.link) take(e.link);
+      else if (e.url) take(e.url);
+      else if (e.$ && e.$.url) take(e.$.url);
+    });
+    if (!out) {
+      var html = String(it.content || it.description || '');
+      var m = /<img[^>]+src=["']([^"']+)["']/i.exec(html);
+      if (m) take(m[1]);
+    }
+    return out;
+  }
+
+  function cleanTitle(t) {
+    return String(t || '')
+      .replace(/\s+[-–—]\s+[^-–—|]{2,28}$/, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function srcFromTitle(t) {
+    var m = /\s+[-–—]\s+([A-Z][A-Za-z0-9 .&']{1,40})$/.exec(String(t || ''));
+    return m ? m[1].trim() : '';
+  }
+
+  function decodeEnt(s) {
+    return String(s || '')
+      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+      .replace(/&nbsp;/g, ' ').replace(/&hellip;/g, '…').replace(/&middot;/g, '·')
+      .replace(/&lsquo;|&rsquo;/g, '’').replace(/&ldquo;|&rdquo;/g, '”');
+  }
+
   function mapItem(it) {
     return {
-      t: String(it.title || '').trim(),
-      l: String(it.link || '').trim(),
-      d: stripHtml(it.description || it.summary || ''),
-      a: String(it.author || '').trim(),
-      p: (function (d) { return d ? d.getTime() : 0; })(parseDate(it.pubDate || it.pubdate || it.date))
+      t: decodeEnt(String(it.title || '').trim()),
+      l: safeUrl(it.link),
+      d: decodeEnt(stripHtml(it.description || it.summary || '')),
+      a: decodeEnt(String(it.author || '').trim()),
+      p: (function (d) { return d ? d.getTime() : 0; })(parseDate(it.pubDate || it.pubdate || it.date)),
+      i: pickImage(it)
     };
   }
 
@@ -8363,13 +8832,31 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return o.items.map(mapItem).filter(function (x) { return x.t && x.l; });
   }
 
+  function attrOf(node, tag) {
+    try {
+      var els = node.getElementsByTagName(tag);
+      for (var i = 0; i < els.length; i++) {
+        var u = els[i].getAttribute('url') || els[i].getAttribute('href');
+        if (u) return { link: u };
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function fromXml(txt) {
     var dom = new DOMParser().parseFromString(txt, 'text/xml');
     var nodes = dom.querySelectorAll('item');
     var out = [];
     Array.prototype.forEach.call(nodes, function (n) {
       function g(tag) { var e = n.querySelector(tag); return e ? e.textContent : ''; }
-      var it = mapItem({ title: g('title'), link: g('link'), description: g('description'), author: g('dc:creator') || g('author'), pubDate: g('pubDate') });
+      var raw = {
+        title: g('title'), link: g('link'), description: g('description'),
+        author: g('dc:creator') || g('author'), pubDate: g('pubDate')
+      };
+      raw['media:content'] = attrOf(n, 'media:content');
+      raw['media:thumbnail'] = attrOf(n, 'media:thumbnail');
+      raw.enclosure = attrOf(n, 'enclosure');
+      var it = mapItem(raw);
       if (it.t && it.l) out.push(it);
     });
     return out;
@@ -8444,6 +8931,474 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       'as of ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2));
   }
 
+  /* --------------------------------------------------------------------------
+     2a. 번역 (무료 엔드포인트: Google → Lingva → MyMemory, localStorage 캐시)
+     -------------------------------------------------------------------------- */
+  var NEWS_TR_KEY = 'zx_ntr_v1';
+  var TR = { map: null, q: [], run: 0, max: 3, saveT: 0, inf: {} };
+
+  function trMapGet() {
+    if (!TR.map) TR.map = lsJson(NEWS_TR_KEY, {});
+    return TR.map;
+  }
+  function trSaveSoon() {
+    if (TR.saveT) return;
+    TR.saveT = window.setTimeout(function () {
+      TR.saveT = 0;
+      var m = trMapGet(), ks = Object.keys(m);
+      if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(function (k) { delete m[k]; });
+      lsSet(NEWS_TR_KEY, m);
+    }, 900);
+  }
+  function trKeyOf(s) { return hash32(s) + '-' + String(s).length; }
+  function trDirKey(dir, s) { return dir + ':' + trKeyOf(s); }
+  function trGet(dir, s) { var v = trMapGet()[trDirKey(dir, s)]; return typeof v === 'string' ? v : ''; }
+  function trPut(dir, s, out) {
+    out = String(out || '').slice(0, 1000);
+    if (!out || out === s) return;
+    trMapGet()[trDirKey(dir, s)] = out;
+    trSaveSoon();
+  }
+
+  function trRun(task) {
+    return new Promise(function (resolve) {
+      TR.q.push({ task: task, resolve: resolve });
+      trPump();
+    });
+  }
+  function trPump() {
+    while (TR.run < TR.max && TR.q.length) {
+      (function (job) {
+        TR.run++;
+        var p;
+        try { p = job.task(); } catch (e) { p = Promise.resolve(''); }
+        Promise.resolve(p).then(function (v) { job.resolve(v || ''); }, function () { job.resolve(''); })
+          .then(function () { TR.run--; trPump(); });
+      })(TR.q.shift());
+    }
+  }
+
+  function trSplit(text, max) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim(), out = [];
+    while (s.length > max) {
+      var cut = s.lastIndexOf('. ', max);
+      if (cut < max * 0.55) cut = s.lastIndexOf(' ', max);
+      if (cut < max * 0.55) cut = max;
+      out.push(s.slice(0, cut + 1).trim());
+      s = s.slice(cut + 1).trim();
+    }
+    if (s) out.push(s);
+    return out;
+  }
+  function trGoogle(text, sl, tl) {
+    var u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + sl + '&tl=' + tl + '&dt=t&q=' + encodeURIComponent(text);
+    return jget(u, 9000).then(function (t) {
+      if (!t) return '';
+      var d = null;
+      try { d = JSON.parse(t); } catch (e) { d = null; }
+      if (!d || !d[0] || !d[0].length) return '';
+      var out = '';
+      for (var i = 0; i < d[0].length; i++) { if (d[0][i] && d[0][i][0]) out += d[0][i][0]; }
+      return out.trim();
+    }, function () { return ''; });
+  }
+  function trLingva(text, sl, tl) {
+    var u = 'https://lingva.ml/api/v1/' + sl + '/' + tl + '/' + encodeURIComponent(text);
+    return jget(u, 8000).then(function (t) {
+      if (!t) return '';
+      try { var o = JSON.parse(t); return o && o.translation ? String(o.translation).trim() : ''; } catch (e) { return ''; }
+    }, function () { return ''; });
+  }
+  function trMemory(text, sl, tl) {
+    var u = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + sl + '%7C' + tl;
+    return jget(u, 8000).then(function (t) {
+      if (!t) return '';
+      try {
+        var o = JSON.parse(t);
+        var r = o && o.responseData && o.responseData.translatedText;
+        if (!r || /MYMEMORY WARNING/i.test(r)) return '';
+        return String(r).trim();
+      } catch (e) { return ''; }
+    }, function () { return ''; });
+  }
+  function trChunkOne(p, sl, tl) {
+    return trGoogle(p, sl, tl).then(function (v) { return v || trLingva(p, sl, tl); })
+      .then(function (v) { return v || trMemory(p, sl, tl); })
+      .then(function (v) { return v || p; });
+  }
+
+  function translateText(text) {
+    var s = fmtText(text);
+    if (!s) return Promise.resolve(s);
+    var hangul = /[가-힣]/.test(s);
+    var en = isEn();
+    if (en && !hangul) return Promise.resolve(s);
+    if (!en && hangul) return Promise.resolve(s);
+    var sl = hangul ? 'ko' : 'en', tl = en ? 'en' : 'ko';
+    var dir = sl + '2' + tl;
+    var k = dir + ':' + trKeyOf(s);
+    var hit = trGet(dir, s);
+    if (hit) return Promise.resolve(hit);
+    if (TR.inf[k]) return TR.inf[k];
+    var parts = trSplit(s, 1400);
+    var out = new Array(parts.length), left = parts.length;
+    var p = new Promise(function (resolve) {
+      if (!left) return resolve(s);
+      parts.forEach(function (part, i) {
+        trRun(function () { return trChunkOne(part, sl, tl); }).then(function (v) {
+          out[i] = v || part;
+          if (--left === 0) {
+            var joined = out.join(' ').replace(/\s+/g, ' ').trim();
+            if (joined && joined !== s) trPut(dir, s, joined);
+            delete TR.inf[k];
+            resolve(joined || s);
+          }
+        });
+      });
+    });
+    TR.inf[k] = p;
+    return p;
+  }
+
+  /* 기사별 번역 상태 */
+  var NTR = {};
+  function ntrRec(it) {
+    var lang = isEn() ? 'en' : 'ko';
+    var r = NTR[it.l];
+    if (!r || r.lang !== lang) { r = { lang: lang, tt: '', td: '', done: lang === 'en', busy: false }; NTR[it.l] = r; }
+    if (r.done || r.busy) return r;
+    r.busy = true;
+    var jobs = [translateText(it.t).then(function (v) { r.tt = v; })];
+    /* 실시간 이슈 행은 제목만 보이므로 요약 번역을 생략한다 (호출량 절약) */
+    if (it.d && !it.count) jobs.push(translateText(it.d.slice(0, 600)).then(function (v) { r.td = v; }));
+    Promise.all(jobs).then(function () {
+      r.busy = false; r.done = true;
+      if (r.lang !== (isEn() ? 'en' : 'ko')) return;
+      newsPaintTr(it);
+      try { if (READ.open && READ.item && READ.item.l === it.l) readerPaint(); } catch (e) {}
+    });
+    return r;
+  }
+  function newsPaintTr(it) {
+    var k = trKeyOf(it.l);
+    var lang = isEn() ? 'en' : 'ko';
+    var r = NTR[it.l];
+    if (!r || r.lang !== lang) return;
+    var nodes = doc.querySelectorAll('[data-ntr="' + k + '"]');
+    Array.prototype.forEach.call(nodes, function (a) {
+      var t = a.querySelector('.nws-ttl, .nws-rank-t');
+      var s = a.querySelector('.nws-sum');
+      if (t && r.tt) t.textContent = r.tt;
+      if (s && r.td) s.textContent = r.td;
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     2b. 실시간 이슈 TOP 10 — 제목·요약 키워드로 토픽을 묶고
+         (기사 발행량 + 최신성)으로 순위를 매긴다. 3분마다 갱신.
+     -------------------------------------------------------------------------- */
+  var THEMES = [
+    { ko: 'AI·반도체', en: 'AI · Chips', re: /(^|[^a-z])(ai|a\.i\.|artificial intelligence|nvidia|openai|anthropic|반도체|semiconductor|chip|hbm|메모리|파운드리|tsmc)([^a-z]|$)/i },
+    { ko: '금리·연준', en: 'Rates · Fed', re: /(fed\b|fomc|연준|금리|기준금리|rate cut|rate hike|inflation|물가|국채|treasury|yield|채권)/i },
+    { ko: '빅테크', en: 'Big Tech', re: /(apple|애플|microsoft|마이크로소프트|google|구글|alphabet|meta\b|메타\b|amazon|아마존|tesla|테슬라|빅테크|big tech)/i },
+    { ko: '양자·보안', en: 'Quantum · Cyber', re: /(quantum|양자|cyber|사이버|보안|해킹|hack|security breach|랜섬웨어)/i },
+    { ko: '에너지·원전', en: 'Energy · Nuclear', re: /(oil\b|원유|유가|opec|crude|energy|에너지|nuclear|원전|gas\b|천연가스|solar|태양광)/i },
+    { ko: '환율·무역', en: 'FX · Trade', re: /(환율|달러|원화|엔화|dollar|yen\b|currency|tariff|관세|trade war|무역|수출|수입)/i },
+    { ko: '가상자산', en: 'Crypto', re: /(bitcoin|비트코인|ethereum|이더리움|crypto|가상자산|코인\b|stablecoin|스테이블)/i },
+    { ko: '실적·IPO', en: 'Earnings · IPO', re: /(earnings|실적|영업이익|매출|profit|revenue|guidance|ipo|상장|공모|분기 실적)/i },
+    { ko: '부동산', en: 'Real Estate', re: /(부동산|집값|아파트|housing|real estate|mortgage|주택|재건축)/i },
+    { ko: '자동차·2차전지', en: 'Autos · Battery', re: /(자동차|전기차|\bev\b|battery|배터리|현대차|기아\b|toyota|도요타|2차전지)/i },
+    { ko: '헬스·바이오', en: 'Health · Bio', re: /(bio\b|바이오|pharma|제약|healthcare|헬스케어|drug|임상|fda)/i },
+    { ko: '정치·규제', en: 'Policy · Regulation', re: /(규제|regulat|antitrust|반독점|정부|정책|의회|congress|법원|court|탄핵)/i }
+  ];
+  function themeOf(it) {
+    var s = String((it && it.t) || '') + ' ' + String((it && it.d) || '');
+    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].re.test(s)) return THEMES[i];
+    return null;
+  }
+  function normTopic(s) { return cleanTitle(s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '').slice(0, 70); }
+
+  function buildIssues(list) {
+    var seen = {}, arts = [];
+    (list || []).forEach(function (it) {
+      if (!it || !it.t || !it.l) return;
+      var k = normTopic(it.t);
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      var pub = srcFromTitle(it.t);
+      arts.push({
+        t: it.t, l: it.l, d: it.d || '', a: it.a || '', p: it.p || 0, i: it.i || '',
+        src: pub || it.src || '', feed: it.feed || '', region: it.region || 'gl',
+        theme: themeOf(it)
+      });
+    });
+    var groups = {}, order = [];
+    arts.forEach(function (a) {
+      var key = a.theme ? 'th:' + a.theme.en : 'one:' + normTopic(a.t);
+      if (!groups[key]) { groups[key] = { theme: a.theme, arts: [] }; order.push(key); }
+      groups[key].arts.push(a);
+    });
+    var now = Date.now(), out = [];
+    order.forEach(function (key) {
+      var g = groups[key];
+      g.arts.sort(function (a, b) { return (b.p || 0) - (a.p || 0); });
+      var top = g.arts[0];
+      var img = '';
+      for (var i = 0; i < g.arts.length; i++) { if (g.arts[i].i) { img = g.arts[i].i; break; } }
+      var newest = top.p || 0;
+      var recency = newest ? Math.max(0, 1 - (now - newest) / (36 * 3600 * 1000)) : 0;
+      /* 어느 소스에서 확인됐는지: 같은 매체 중복은 한 번만 센다 */
+      var krFeeds = {}, glFeeds = {};
+      g.arts.forEach(function (a) {
+        var f = a.feed || a.src || a.l;
+        if (a.region === 'kr') krFeeds[f] = 1; else glFeeds[f] = 1;
+      });
+      var kr = Object.keys(krFeeds).length, gl = Object.keys(glFeeds).length;
+      var cross = (kr > 0 && gl > 0) ? 80 : 0;
+      out.push({
+        t: top.t, l: top.l, d: top.d, a: top.a, p: top.p, i: img || top.i,
+        src: top.src || top.a,
+        tag: g.theme ? L(g.theme.ko, g.theme.en) : '',
+        count: g.arts.length, kr: kr, gl: gl,
+        articles: g.arts.slice(0, 8),
+        score: (kr + gl) * 60 + g.arts.length * 22 + cross + recency * 40
+      });
+    });
+    out.sort(function (a, b) { return (b.score - a.score) || ((b.p || 0) - (a.p || 0)); });
+    return out;
+  }
+
+  function issueRender() {
+    var host = $('nwsIssueList');
+    if (!host) return;
+    var meta = $('nwsIssueMeta');
+    if (meta) {
+      meta.textContent = ISSUE.at
+        ? L('3분마다 갱신 · ' + newsTimeLabel(ISSUE.at), 'Updates every 3 min · ' + newsTimeLabel(ISSUE.at))
+        : L('실시간 집계 중', 'Live');
+    }
+    var note = $('nwsIssueNote');
+    if (note) note.textContent = L('발행량·최신성 기준', 'Ranked by volume and recency');
+    if (!ISSUE.items.length) {
+      host.textContent = '';
+      for (var i = 0; i < 5; i++) {
+        var sk = el('div', 'nws-rank nws-rank-skel');
+        var n = el('b', 'mkt-skel'); n.style.width = '14px'; n.style.height = '14px';
+        var b = el('span', 'mkt-skel'); b.style.flex = '1'; b.style.height = '13px';
+        sk.appendChild(n); sk.appendChild(b);
+        host.appendChild(sk);
+      }
+      return;
+    }
+    host.textContent = '';
+    ISSUE.items.slice(0, 10).forEach(function (it, i) {
+      var href = safeUrl(it.l);
+      if (!href) return;
+      if (it.i) it.i = safeUrl(it.i);
+      var a = doc.createElement('a');
+      a.className = 'nws-rank' + (i < 3 ? ' nws-top nws-top' + (i + 1) : '');
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('data-ntr', trKeyOf(it.l));
+      a.appendChild(el('b', 'nws-rank-n', String(i + 1)));
+      var body = el('span', 'nws-rank-body');
+      body.appendChild(el('span', 'nws-rank-t', cleanTitle(it.t)));
+      var sub = el('span', 'nws-rank-sub');
+      if (it.kr || it.gl) {
+        sub.appendChild(el('span', 'nws-rank-c', L('한국 ' + (it.kr || 0) + ' · 해외 ' + (it.gl || 0), 'KR ' + (it.kr || 0) + ' · Global ' + (it.gl || 0))));
+        if (it.count > 1) { sub.appendChild(el('span', 'dot')); sub.appendChild(el('span', 'nws-rank-c', L('관련 기사 ' + it.count + '건', it.count + ' stories'))); }
+      } else {
+        sub.appendChild(el('span', null, it.src || it.a || 'Google News'));
+      }
+      var rel = relTime(it.p);
+      if (rel) { sub.appendChild(el('span', 'dot')); sub.appendChild(el('span', null, rel)); }
+      body.appendChild(sub);
+      a.appendChild(body);
+      if (it.tag) a.appendChild(el('i', 'nws-rank-tag', it.tag));
+      a.addEventListener('click', function (e) { e.preventDefault(); openReader(it); });
+      host.appendChild(a);
+      var r = ntrRec(it);
+      if (r.done) window.setTimeout(function () { newsPaintTr(it); }, 0);
+    });
+  }
+
+  function issueLoad(force) {
+    if (ISSUE.busy) return;
+    var lang = isEn() ? 'en' : 'ko';
+    var c = newsCacheGet('issues_' + lang);
+    var fresh = c && Date.now() - (c.at || 0) < ISSUE_TTL;
+    if (c && ISSUE.lang === lang && !force) {
+      ISSUE.items = c.items || [];
+      ISSUE.at = c.at || 0;
+      issueRender();
+      if (fresh) return;
+    }
+    ISSUE.busy = true;
+    ISSUE.lang = lang;
+    var srcs = ISSUE_SOURCES.slice();
+    var run = (typeof window.mapPool === 'function')
+      ? window.mapPool(srcs, 3, function (src) {
+        return fetchFeed(src.url).then(function (r) {
+          return (r.items || []).map(function (x) { x.src = src.name; x.feed = src.id; x.region = src.region; return x; });
+        }, function () { return []; });
+      })
+      : Promise.all(srcs.map(function (src) {
+        return fetchFeed(src.url).then(function (r) {
+          return (r.items || []).map(function (x) { x.src = src.name; x.feed = src.id; x.region = src.region; return x; });
+        }, function () { return []; });
+      }));
+    Promise.resolve(run).then(function (res) {
+      var all = [];
+      (res || []).forEach(function (list) { if (list && list.length) all = all.concat(list); });
+      if (NEWS.items && NEWS.items.length) {
+        all = all.concat(NEWS.items.slice(0, 8).map(function (x) {
+          return { t: x.t, l: x.l, d: x.d, a: x.a, p: x.p, i: x.i, src: 'Bloomberg', feed: 'bloomberg', region: 'gl' };
+        }));
+      }
+      ISSUE.busy = false;
+      ISSUE.items = buildIssues(all).slice(0, 10);
+      ISSUE.at = Date.now();
+      if (ISSUE.items.length) {
+        var slim = ISSUE.items.slice(0, 10).map(function (x) {
+          return {
+            t: x.t, l: x.l, d: '', a: x.a, p: x.p, i: x.i, src: x.src, tag: x.tag,
+            count: x.count, kr: x.kr, gl: x.gl,
+            articles: (x.articles || []).slice(0, 6).map(function (y) {
+              return { t: y.t, l: y.l, a: y.a, p: y.p, i: y.i, src: y.src };
+            })
+          };
+        });
+        newsCacheSet('issues_' + lang, slim, ISSUE.at, '');
+      }
+      issueRender();
+    }, function () {
+      ISSUE.busy = false;
+      issueRender();
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     2c. 블룸버그 리스트
+     -------------------------------------------------------------------------- */
+
+  /* 카드 대표 이미지: 피드에 없으면 og:image(microlink → jina)로 보충하고 24시간 캐시 */
+  var IMG_KEY = 'zx_news_img_v1';
+  var IMG = { map: null, q: [], run: 0, max: 2, saveT: 0, cool: 0 };
+  function imgMapGet() { if (!IMG.map) IMG.map = lsJson(IMG_KEY, {}); return IMG.map; }
+  function imgSaveSoon() {
+    if (IMG.saveT) return;
+    IMG.saveT = window.setTimeout(function () {
+      IMG.saveT = 0;
+      var m = imgMapGet(), ks = Object.keys(m);
+      if (ks.length > 150) {
+        ks.sort(function (a, b) { return (m[a].at || 0) - (m[b].at || 0); })
+          .slice(0, ks.length - 150).forEach(function (k) { delete m[k]; });
+      }
+      lsSet(IMG_KEY, m);
+    }, 900);
+  }
+  function imgGet(link) {
+    var e = imgMapGet()[link];
+    return e && e.u && (!e.at || Date.now() - e.at < 24 * 3600 * 1000) ? e.u : '';
+  }
+  function imgPut(link, url) { url = safeUrl(url); if (!link || !url) return; imgMapGet()[link] = { u: url, at: Date.now() }; imgSaveSoon(); }
+  function imgJson(url, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var ac = null;
+      try { ac = new AbortController(); } catch (e) {}
+      var timer = window.setTimeout(function () { if (done) return; done = true; try { ac && ac.abort(); } catch (e) {} resolve(null); }, ms || 12000);
+      var opt = { method: 'GET', mode: 'cors', cache: 'no-store', credentials: 'omit' };
+      if (ac) opt.signal = ac.signal;
+      fetch(url, opt).then(function (r) {
+        if (r.status === 429) { IMG.cool = Date.now() + 20 * 60 * 1000; throw new Error('429'); }
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.text();
+      }).then(function (t) {
+        if (done) return;
+        done = true; window.clearTimeout(timer); resolve(t);
+      }, function () {
+        if (done) return;
+        done = true; window.clearTimeout(timer); resolve(null);
+      });
+    });
+  }
+  function imgFetch(link) {
+    if (!link) return Promise.resolve('');
+    var hit = imgGet(link);
+    if (hit) return Promise.resolve(hit);
+    function fromCardyb() {
+      return imgJson('https://cardyb.bsky.app/v1/extract?url=' + encodeURIComponent(link), 10000).then(function (t) {
+        var o = null;
+        try { o = JSON.parse(t || 'null'); } catch (e) { o = null; }
+        var u = o && !o.error && o.image ? o.image : '';
+        if (u) { imgPut(link, u); return u; }
+        return '';
+      }, function () { return ''; });
+    }
+    function fromMicrolink() {
+      if (IMG.cool && Date.now() < IMG.cool) return Promise.resolve('');
+      return imgJson('https://api.microlink.io/?url=' + encodeURIComponent(link), 12000).then(function (t) {
+        var o = null;
+        try { o = JSON.parse(t || 'null'); } catch (e) { o = null; }
+        var u = o && o.status === 'success' && o.data && o.data.image ? o.data.image.url : '';
+        if (u) { imgPut(link, u); return u; }
+        return '';
+      }, function () { return ''; });
+    }
+    function fromJina() {
+      return jget('https://r.jina.ai/' + link, 12000).then(function (t) {
+        var m = /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/.exec(t || '') || /(https:\/\/assets\.bwbx\.io\/[^\s)\]]+)/.exec(t || '');
+        if (!m) return '';
+        imgPut(link, m[1]);
+        return m[1];
+      }, function () { return ''; });
+    }
+    return fromCardyb().then(function (u) { return u || fromMicrolink(); })
+      .then(function (u) { return u || fromJina(); });
+  }
+  var IMG_Q = { run: 0, list: [] };
+  function imgEnqueue(fn) { IMG_Q.list.push(fn); imgPump(); }
+  function imgPump() {
+    while (IMG_Q.run < 2 && IMG_Q.list.length) {
+      (function (fn) {
+        IMG_Q.run++;
+        fn().then(function () { IMG_Q.run--; imgPump(); }, function () { IMG_Q.run--; imgPump(); });
+      })(IMG_Q.list.shift());
+    }
+  }
+  function addThumb(a, url) {
+    url = safeUrl(url);
+    if (!a || !url || a.querySelector('.nws-thumb')) return;
+    var th = el('span', 'nws-thumb');
+    var im = doc.createElement('img');
+    im.src = url; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
+    im.addEventListener('error', function () { th.style.display = 'none'; });
+    th.appendChild(im);
+    a.insertBefore(th, a.firstChild);
+  }
+  function enrichNewsImages() {
+    var n = 999;
+    n = 0;
+    NEWS.items.forEach(function (it) {
+      if (it.i || n >= 6) return;
+      n++;
+      var a = doc.querySelector('#nwsList [data-ntr="' + trKeyOf(it.l) + '"]');
+      if (!a) return;
+      var u0 = imgGet(it.l);
+      if (u0) { it.i = u0; addThumb(a, u0); return; }
+      imgEnqueue(function () {
+        return imgFetch(it.l).then(function (u) {
+          if (!u) return;
+          it.i = u;
+          var el2 = doc.querySelector('#nwsList [data-ntr="' + trKeyOf(it.l) + '"]');
+          addThumb(el2, u);
+        });
+      });
+    });
+  }
+
   function newsSkeleton(host) {
     host.textContent = '';
     for (var i = 0; i < 4; i++) {
@@ -8466,6 +9421,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       note.textContent = NEWS.note || '';
       note.hidden = !NEWS.note;
     }
+    var sec = $('nwsSecTitle');
+    if (sec) sec.textContent = L('블룸버그 뉴스', 'Bloomberg News');
     Array.prototype.forEach.call(doc.querySelectorAll('#nwsChips [data-cat]'), function (b) {
       var on = b.getAttribute('data-cat') === NEWS.cat;
       b.classList.toggle('on', on);
@@ -8494,11 +9451,29 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }
     host.textContent = '';
     NEWS.items.forEach(function (it) {
+      it.src = it.src || 'Bloomberg';
+      var href = safeUrl(it.l);
+      if (!href) return;
+      if (it.i) it.i = safeUrl(it.i);
       var a = doc.createElement('a');
       a.className = 'nws-item';
-      a.href = it.l;
+      a.href = href;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
+      a.setAttribute('data-ntr', trKeyOf(it.l));
+      if (it.i) {
+        var th = el('span', 'nws-thumb');
+        var im = doc.createElement('img');
+        im.src = it.i;
+        im.alt = '';
+        im.loading = 'lazy';
+        im.decoding = 'async';
+        im.referrerPolicy = 'no-referrer';
+        im.addEventListener('error', function () { th.style.display = 'none'; });
+        th.appendChild(im);
+        a.appendChild(th);
+      }
+      var body = el('span', 'nws-body');
       var k = el('div', 'nws-kick');
       k.appendChild(el('b', null, 'Bloomberg'));
       k.appendChild(el('span', 'dot'));
@@ -8506,15 +9481,16 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       var rel = relTime(it.p);
       if (rel) { k.appendChild(el('span', 'dot')); k.appendChild(el('span', 'nws-t', rel)); }
       if (it.a) { k.appendChild(el('span', 'dot')); k.appendChild(el('span', 'nws-au', it.a)); }
-      a.appendChild(k);
-      a.appendChild(el('h3', 'nws-ttl', it.t));
-      if (it.d) a.appendChild(el('p', 'nws-sum', it.d));
-      a.addEventListener('click', function (e) {
-        var br = capPlugin('Browser');
-        if (br && br.open) { e.preventDefault(); try { br.open({ url: it.l }); } catch (x) {} }
-      });
+      body.appendChild(k);
+      body.appendChild(el('h3', 'nws-ttl', it.t));
+      if (it.d) body.appendChild(el('p', 'nws-sum', it.d));
+      a.appendChild(body);
+      a.addEventListener('click', function (e) { e.preventDefault(); openReader(it); });
       host.appendChild(a);
+      var r = ntrRec(it);
+      if (r.done) window.setTimeout(function () { newsPaintTr(it); }, 0);
     });
+    enrichNewsImages();
   }
 
   function newsLoad(cat, force) {
@@ -8567,6 +9543,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       r.addEventListener('click', function () {
         if (NEWS.busy) return;
         newsLoad(NEWS.cat, true);
+        issueLoad(true);
       });
     }
   }
@@ -8574,9 +9551,258 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function newsShow() {
     newsBind();
     var t = $('nwsTitle');
-    if (t) t.textContent = L('블룸버그 뉴스', 'Bloomberg News');
+    if (t) t.textContent = L('뉴스', 'News');
     if (!NEWS.at && !NEWS.items.length) newsLoad(NEWS.cat, false);
     else newsRender();
+    issueLoad(false);
+  }
+
+  function newsLangChanged() {
+    NTR = {};
+    ISSUE.items = [];
+    ISSUE.lang = '';
+    if (!NEWS.items.length) newsLoad(NEWS.cat, false);
+    else newsRender();
+    issueLoad(true);
+    if (READ.open && READ.item) {
+      var it = READ.item;
+      var p = readerPart();
+      if (p.kick) p.kick.textContent = it.src || (it.feed === 'bloomberg' || !it.feed ? 'Bloomberg' : (it.a || 'Google News'));
+      readerPaint();
+      ntrRec(it);
+      if (READ.srcParas && READ.srcParas.length) readerTranslate(READ.srcParas, READ.noteKey, true);
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     2d. 앱 안 기사 읽기 시트 (이미지 · 본문 · 번역 · 원문 열기)
+     -------------------------------------------------------------------------- */
+  var READ = { open: false, item: null, seq: 0, img: '', paras: [], srcParas: [], note: '', noteKey: '', loaded: false };
+
+  function readerPart() {
+    return {
+      m: $('nwsReadModal'), hero: $('nwsReadHero'), img: $('nwsReadImg'),
+      title: $('nwsReadTitle'), meta: $('nwsReadMeta'), text: $('nwsReadText'),
+      note: $('nwsReadNote'), src: $('nwsReadSrc'), kick: $('nwsReadKick')
+    };
+  }
+
+  function readerPaint() {
+    var it = READ.item, p = readerPart();
+    if (!it || !p.m) return;
+    var lang = isEn() ? 'en' : 'ko';
+    var r = NTR[it.l];
+    var tt = (r && r.lang === lang && r.tt) || it.t;
+    var td = (r && r.lang === lang && r.td) || it.d;
+    if (p.title) p.title.textContent = tt;
+    if (p.kick) p.kick.textContent = it.src || (it.feed === 'bloomberg' || !it.feed ? 'Bloomberg' : (it.a || 'Google News'));
+    if (p.meta) {
+      var bits = [];
+      var rel = relTime(it.p);
+      if (rel) bits.push(rel);
+      if (it.kr || it.gl) bits.push(L('한국 ' + (it.kr || 0) + ' · 해외 ' + (it.gl || 0), 'KR ' + (it.kr || 0) + ' · Global ' + (it.gl || 0)));
+      bits.push(L('앱에서 읽는 중', 'Reading in app'));
+      p.meta.textContent = bits.join(' · ');
+    }
+    var img = safeUrl(READ.img || it.i);
+    if (p.hero) {
+      if (img && p.img) { p.img.src = img; p.img.alt = ''; p.hero.hidden = false; }
+      else { p.hero.hidden = true; try { p.img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; } catch (e) {} }
+    }
+    if (p.src) {
+      var href0 = safeUrl(it.l);
+      p.src.href = href0 || '#';
+      p.src.hidden = !href0;
+    }
+    var st = $('nwsReadSrcTxt');
+    if (st) st.textContent = L('원문 열기', 'Open original');
+    if (p.text) {
+      p.text.textContent = '';
+      var paras = (READ.paras && READ.paras.length) ? READ.paras : (td ? [td] : []);
+      paras.forEach(function (x) { p.text.appendChild(el('p', 'nws-read-p', x)); });
+      if (!READ.loaded) p.text.appendChild(el('span', 'nws-read-skel'));
+    }
+    if (p.note) {
+      p.note.textContent = READ.note || '';
+      p.note.hidden = !READ.note;
+    }
+    var rel = $('nwsReadRelated');
+    if (rel) {
+      rel.textContent = '';
+      var arts = (it.articles || []).filter(function (x) { return x && safeUrl(x.l) && x.l !== it.l; }).slice(0, 5);
+      if (arts.length) {
+        var hd = L('관련 기사 ' + (it.count || arts.length + 1) + '건', (it.count || arts.length + 1) + ' related stories');
+        if (it.kr || it.gl) hd += L(' · 한국 ' + (it.kr || 0) + ' · 해외 ' + (it.gl || 0), ' · KR ' + (it.kr || 0) + ' · Global ' + (it.gl || 0));
+        rel.appendChild(el('p', 'nws-read-rel-h', hd));
+        arts.forEach(function (x) {
+          var b = el('button', 'nws-read-rel-item');
+          b.type = 'button';
+          b.appendChild(el('span', 'nws-read-rel-t', cleanTitle(x.t)));
+          var m = el('span', 'nws-read-rel-m');
+          m.appendChild(el('span', null, x.src || x.a || 'Google News'));
+          var rl = relTime(x.p);
+          if (rl) { m.appendChild(el('span', 'dot')); m.appendChild(el('span', null, rl)); }
+          b.appendChild(m);
+          b.addEventListener('click', function () { openReader(x); });
+          rel.appendChild(b);
+        });
+        rel.hidden = false;
+      } else rel.hidden = true;
+    }
+  }
+
+  function openReader(it) {
+    if (!it || !safeUrl(it.l)) return;
+    var p = readerPart();
+    if (!p.m) return;
+    READ.item = it;
+    READ.seq++;
+    READ.img = '';
+    READ.paras = [];
+    READ.srcParas = [];
+    READ.note = '';
+    READ.noteKey = '';
+    READ.loaded = false;
+    READ.open = true;
+    p.m.setAttribute('aria-hidden', 'false');
+    readerPaint();
+    try { if (window.lgOpen) window.lgOpen(p.m); else p.m.classList.remove('hidden'); } catch (e) { p.m.classList.remove('hidden'); }
+    var b = p.m.querySelector('.nws-read-body');
+    if (b) b.scrollTop = 0;
+    ntrRec(it);
+    loadReaderBody(it, READ.seq);
+  }
+
+  function closeReader() {
+    var p = readerPart();
+    READ.open = false;
+    READ.seq++;
+    if (!p.m) return;
+    try { if (window.lgClose) window.lgClose(p.m); else p.m.classList.add('hidden'); } catch (e) { p.m.classList.add('hidden'); }
+    p.m.setAttribute('aria-hidden', 'true');
+  }
+
+  var JINA_JUNK = /(bloomberg the company|connecting decision makers|bloomberg anywhere|for customers|software updates|company & its products|terms of service|privacy policy|careers|inclusion at|philanthropy|sustainability|bloomberg beta|communications|advertise|contact us|sitemap|do not sell|subscribe|sign in|live tv|radio|podcasts|newsletters|businessweek|bloomberg markets|bloomberg opinion|bloomberg wealth|bloomberg green|citylab|bloomberg technology|bloomberg politics|bloomberg crypto|cookie|already a subscriber|sign in to continue)/i;
+
+  function readerText(url) {
+    if (!url) return Promise.resolve(null);
+    return jget('https://r.jina.ai/' + url, 16000).then(function (t) {
+      if (!t || t.length < 120) return null;
+      var img = '';
+      var mi = /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/.exec(t) || /(https:\/\/assets\.bwbx\.io\/[^\s)\]]+)/.exec(t);
+      if (mi) img = mi[1];
+      var out = [];
+      String(t).replace(/\r/g, '').split('\n').forEach(function (ln) {
+        var s = String(ln).trim();
+        if (!s) return;
+        if (/^(Title:|URL Source:|Published Time:|Markdown Content:|Warning:|Image \d+:)/i.test(s)) return;
+        s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/^[#*\-\s]+/, '')
+          .replace(/\*\*/g, '')
+          .replace(/<[^>]+>/g, '')
+          .replace(/\s+/g, ' ').trim();
+        if (s.length < 60) return;
+        if (JINA_JUNK.test(s)) return;
+        if (/^\d+[.)]\s/.test(s)) return;              /* 번호 목록·영상 챕터 */
+        if (/지속시간|재생\s*시간|playback|duration|timestamp|chapter\b/i.test(s)) return;
+        if (s.indexOf('###') > -1 || s.charAt(0) === '|') return;
+        if ((s.match(/\. /g) || []).length < 1) return;
+        out.push(s);
+      });
+      if (!out.length) return null;
+      var uniq = [];
+      out.forEach(function (x) { if (uniq.indexOf(x) < 0) uniq.push(x); });
+      return { paras: uniq.slice(0, 8), img: img };
+    }, function () { return null; });
+  }
+
+  function readerMeta(url) {
+    if (!url) return Promise.resolve(null);
+    var u = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    return jget(u, 9000).then(function (html) {
+      if (!html) return null;
+      var d = new DOMParser().parseFromString(html, 'text/html');
+      function meta(sel) {
+        var n = d.querySelector(sel);
+        return n && n.getAttribute('content') ? n.getAttribute('content').trim() : '';
+      }
+      var img = meta('meta[property="og:image"]') || meta('meta[name="twitter:image"]');
+      var desc = meta('meta[property="og:description"]') || meta('meta[name="description"]');
+      var ps = [];
+      Array.prototype.forEach.call(d.querySelectorAll('article p, [data-component="text-block"] p, .body-copy p'), function (n) {
+        var t = fmtText(n.textContent);
+        if (t.length >= 60 && ps.indexOf(t) < 0) ps.push(t);
+      });
+      return { img: img, desc: desc, paras: ps.slice(0, 10) };
+    }, function () { return null; }).then(function (r) {
+      if (r) return r;
+      return jget('https://api.microlink.io/?url=' + encodeURIComponent(url), 12000).then(function (t) {
+        var o = null;
+        try { o = JSON.parse(t); } catch (e) { o = null; }
+        var d = o && o.status === 'success' ? o.data : null;
+        if (!d) return null;
+        return { img: (d.image && d.image.url) || '', desc: d.description || '', paras: [] };
+      }, function () { return null; });
+    });
+  }
+
+  function readerTranslate(paras, noteKey, keepNote) {
+    var lang = isEn() ? 'en' : 'ko';
+    READ.srcParas = paras.slice();
+    READ.noteKey = noteKey || '';
+    if (lang === 'en') {
+      READ.paras = paras;
+      READ.note = keepNote ? READ.note : '';
+      READ.loaded = true;
+      readerPaint();
+      return;
+    }
+    Promise.all(paras.slice(0, 6).map(function (x) { return translateText(x); })).then(function (tr) {
+      var out = [];
+      for (var i = 0; i < paras.length; i++) out.push(i < tr.length && tr[i] ? tr[i] : paras[i]);
+      READ.paras = out;
+      READ.loaded = true;
+      if (noteKey) {
+        var it0 = READ.item || {};
+        var pay = /bloomberg/i.test(String(it0.src || '') + ' ' + String(it0.feed || '') + ' ' + String(it0.l || ''));
+        READ.note = pay
+          ? L('블룸버그 유료/구독 기사여서 공개된 요약까지 표시합니다.', 'Bloomberg subscriber-only article — showing the public summary.')
+          : L('전체 본문을 가져오지 못해 공개된 요약까지 표시합니다.', 'Could not load the full text — showing the public summary.');
+      } else READ.note = '';
+      readerPaint();
+    });
+  }
+
+  function loadReaderBody(it, seq) {
+    var url = String(it.l || '');
+    function alive() { return READ.seq === seq && READ.item && READ.item.l === it.l; }
+    var tP = readerText(url);
+    var mP = readerMeta(url);
+    Promise.all([tP, mP]).then(function (res) {
+      if (!alive()) return;
+      var txt = res[0], meta = res[1];
+      var paras = [];
+      if (txt && txt.paras && txt.paras.length >= 2) paras = txt.paras;
+      else if (meta && meta.paras && meta.paras.length) paras = meta.paras;
+      else if (meta && meta.desc) paras = [meta.desc];
+      else if (it.d) paras = [it.d];
+      if (!paras.length) {
+        READ.paras = [];
+        READ.loaded = true;
+        READ.note = L('본문을 가져오지 못해 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the article text — open the original for the full story.');
+        readerPaint();
+        return;
+      }
+      if (!READ.img) READ.img = (txt && txt.img) || (meta && meta.img) || it.i || '';
+      if (!READ.img && !it.i) {
+        imgFetch(it.l).then(function (u) { if (u && READ.item === it) { READ.img = u; readerPaint(); } });
+      }
+      readerPaint();
+      /* 공개 요약까지만 가져온 경우(블룸버그 페이월/봇 차단) 안내를 붙인다 */
+      var limited = paras.length < 3;
+      readerTranslate(paras, limited ? 'limited' : '');
+    });
   }
 
   /* ==========================================================================
@@ -8902,6 +10128,26 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     mktBind();
     ssBind();
     newsBind();
+    var rdc = $('nwsReadClose');
+    if (rdc && !rdc.__zxRead) { rdc.__zxRead = 1; rdc.addEventListener('click', closeReader); }
+    var rdm = $('nwsReadModal');
+    if (rdm && !rdm.__zxRead) {
+      rdm.__zxRead = 1;
+      rdm.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-lg-close]')) closeReader();
+      });
+      doc.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && rdm.classList.contains('is-open')) { e.preventDefault(); closeReader(); }
+      }, true);
+    }
+    var rsrc = $('nwsReadSrc');
+    if (rsrc && !rsrc.__zxRead) {
+      rsrc.__zxRead = 1;
+      rsrc.addEventListener('click', function (e) {
+        var br = capPlugin('Browser');
+        if (br && br.open) { e.preventDefault(); try { br.open({ url: rsrc.href }); } catch (x) {} }
+      });
+    }
     jrnSuggestBind();
     notifBoot();
     try { notifPaint(); window.zxNotifPaintRow(); } catch (e) {}
@@ -8916,7 +10162,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         }
       }).observe(sm, { attributes: true, attributeFilter: ['class'] });
     }
-    var lang = function () { try { mktRender(); newsRender(); notifPaint(); window.zxNotifPaintRow(); } catch (e) {} };
+    var lang = function () { try { mktRender(); newsLangChanged(); notifPaint(); window.zxNotifPaintRow(); } catch (e) {} };
     doc.addEventListener('flx:language', lang);
     window.addEventListener('flx:language', lang);
   }
