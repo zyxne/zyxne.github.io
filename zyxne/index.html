@@ -2572,7 +2572,7 @@ html[data-zxdockmin="on"] body.zx-dock-tuck .rb-dock{
   width:calc(100vw - 20px);max-width:560px;
   height:min(86dvh,760px);max-height:90dvh;
 }
-#mktHmModal .lg-head{padding:15px 16px 11px}
+#mktHmModal .lg-head{padding:14px 16px 10px}
 #mktHmModal .lg-head h3{display:flex;align-items:baseline;gap:8px;min-width:0}
 #mktHmTitle{
   font-size:16px;font-weight:700;letter-spacing:-.03em;color:var(--text);
@@ -2584,8 +2584,7 @@ html[data-zxdockmin="on"] body.zx-dock-tuck .rb-dock{
   display:flex;flex-direction:column;min-height:0;overflow:hidden;
   padding:0 14px 14px;
 }
-#mktHmModal .mkt-hm-desc{margin:0 0 10px;font-size:11px;line-height:1.5;color:var(--text-3)}
-#mktHmModal .idx-tabs{margin:0 0 10px}
+#mktHmModal .mkt-hm-desc{margin:0 0 12px;font-size:11px;line-height:1.5;color:var(--text-3)}
 #mktHmModal .idx-map{
   flex:1 1 auto;height:auto;min-height:min(56dvh,420px);max-height:none;
   border-radius:12px;border:1px solid var(--lg-border-soft);
@@ -2597,6 +2596,65 @@ html[data-theme=light] #mktHmModal .idx-map{
   background:#0b0c10!important;border-color:rgba(255,255,255,.10)!important;
 }
 html[data-theme=light] #mktHmModal .idx-map rect[fill="#ffffff"]{fill:#0b0c10!important}
+
+/* ---------- 환율 그래프: 독립 시트(모달) ---------- */
+#mktFxModal .lg-sheet{
+  width:calc(100vw - 20px);max-width:560px;
+  height:auto;max-height:88dvh;
+}
+#mktFxModal .lg-head{padding:14px 16px 10px}
+#mktFxModal .lg-head h3{display:flex;align-items:baseline;gap:8px;min-width:0}
+#fxMName{
+  font-size:16px;font-weight:700;letter-spacing:-.03em;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#fxMSym{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+#mktFxModal .mkt-fx-body{
+  display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 14px 16px;
+}
+.fxm-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 2px 0}
+.fxm-val{
+  font-family:var(--font-mono);font-size:30px;line-height:1.14;font-weight:400;
+  letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums;
+}
+.fxm-chg{
+  font-family:var(--font-mono);font-size:12.5px;font-weight:500;letter-spacing:-.01em;
+  color:var(--text-3);font-variant-numeric:tabular-nums;
+}
+.fxm-chg.up{color:var(--up)}
+.fxm-chg.down{color:var(--down)}
+.fxm-chart{
+  position:relative;flex:none;margin:12px 0 0;height:min(40dvh,320px);min-height:200px;
+  border-radius:14px;border:1px solid var(--lg-border-soft);
+  background:var(--lg-fill-soft);overflow:hidden;
+  padding:10px 8px 6px;box-sizing:border-box;
+}
+.fxm-chart svg{display:block;width:100%;height:100%;overflow:visible}
+.fxm-empty{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-size:12px;color:var(--text-3);pointer-events:none;
+}
+.fxm-stats{
+  display:flex;align-items:center;gap:14px;margin:10px 2px 0;
+  font-family:var(--font-mono);font-size:11px;color:var(--text-3);
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fxm-stats b{font-weight:500;color:var(--text-2)}
+.fxm-seg{
+  display:flex;gap:4px;margin:12px 0 0;padding:3px;border-radius:999px;
+  border:1px solid var(--lg-border-soft);background:var(--lg-fill-soft);
+}
+.fxm-seg button{
+  flex:1 1 0;height:32px;border:0;border-radius:999px;background:0 0;
+  font-family:inherit;font-size:12px;font-weight:500;letter-spacing:-.01em;
+  color:var(--text-3);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background 160ms var(--ease),color 160ms var(--ease);
+}
+.fxm-seg button.on{background:var(--raised);color:var(--text)}
+.fxm-seg button:focus-visible{outline:2px solid rgba(237,237,237,.35)}
+html[data-theme=light] .fxm-chart{background:rgba(15,23,42,.03)}
 
 /* ---------- 실시간 이슈 TOP 10 ---------- */
 .nws-issues{
@@ -2619,36 +2677,36 @@ html[data-theme=light] #mktHmModal .idx-map rect[fill="#ffffff"]{fill:#0b0c10!im
 }
 #nwsIssueNote{margin:2px 0 4px;font-size:11px;color:var(--text-3);letter-spacing:-.01em}
 .nws-rank{
-  display:flex;align-items:flex-start;gap:12px;width:100%;min-width:0;
-  padding:12px 0;border-top:1px solid var(--lg-divider);
+  display:flex;align-items:center;gap:10px;width:100%;min-width:0;
+  padding:9px 0;border-top:1px solid var(--lg-divider);
   text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 .nws-rank:first-of-type{border-top:0}
 .nws-rank:active{opacity:.65}
 .nws-rank-n{
-  flex:none;width:20px;text-align:center;
-  font-family:var(--font-mono);font-size:13px;font-weight:600;line-height:1.4;
-  padding-top:1px;color:var(--text-3);font-variant-numeric:tabular-nums;
+  flex:none;width:18px;text-align:center;
+  font-family:var(--font-mono);font-size:12.5px;font-weight:600;line-height:1.3;
+  color:var(--text-3);font-variant-numeric:tabular-nums;
 }
 .nws-rank.nws-top .nws-rank-n{color:var(--text);font-weight:700}
-.nws-top1 .nws-rank-n{font-size:15px;color:#e5484d}
-.nws-top2 .nws-rank-n,.nws-top3 .nws-rank-n{font-size:14px}
-.nws-rank-body{flex:1 1 auto;min-width:0;display:block}
+.nws-top1 .nws-rank-n{font-size:14px;color:#e5484d}
+.nws-top2 .nws-rank-n,.nws-top3 .nws-rank-n{font-size:13.5px}
+.nws-rank-body{flex:1 1 auto;min-width:0;display:block;overflow:hidden}
 .nws-rank-t{
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
-  overflow:hidden;font-size:14.5px;font-weight:600;line-height:1.4;
-  letter-spacing:-.025em;color:var(--text);
+  display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:14px;font-weight:600;line-height:1.34;
+  letter-spacing:-.024em;color:var(--text);
 }
 .nws-rank-sub{
-  display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0;
-  font-family:var(--font-mono);font-size:11px;font-weight:400;
+  display:flex;align-items:center;gap:6px;margin-top:2px;min-width:0;
+  font-family:var(--font-mono);font-size:10.5px;font-weight:400;
   color:var(--text-3);font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .nws-rank-sub .dot{width:2px;height:2px;border-radius:50%;background:var(--text-3);flex:none;opacity:.7}
 .nws-rank-tag{
-  flex:none;margin-top:1px;font-style:normal;font-size:11px;font-weight:500;letter-spacing:-.01em;
-  padding:2px 8px;border-radius:999px;
+  flex:none;font-style:normal;font-size:10.5px;font-weight:500;letter-spacing:-.01em;
+  padding:2px 7px;border-radius:999px;white-space:nowrap;
   border:1px solid var(--lg-border-soft);background:transparent;color:var(--text-3);
 }
 .nws-rank-skel{gap:10px}
@@ -2686,6 +2744,29 @@ html[data-theme=light] #mktHmModal .idx-map rect[fill="#ffffff"]{fill:#0b0c10!im
   flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;padding:0 16px 18px;
 }
+.nws-read-sum{
+  margin:0 0 12px;padding:12px 13px 11px;border-radius:14px;
+  border:1px solid var(--lg-border-soft);background:var(--lg-fill-soft);
+}
+.nws-read-sum[hidden]{display:none!important}
+.nws-read-sum-h{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;min-width:0}
+.nws-read-sum-h b{
+  flex:none;font-size:12px;font-weight:700;letter-spacing:-.02em;color:var(--text);
+}
+.nws-read-sum-h span{
+  flex:1 1 auto;min-width:0;font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.nws-read-sum ul{margin:0;padding:0;list-style:none}
+.nws-read-sum li{
+  position:relative;margin:0 0 6px;padding:0 0 0 12px;
+  font-size:13px;line-height:1.55;letter-spacing:-.012em;color:var(--body);
+}
+.nws-read-sum li:last-child{margin-bottom:0}
+.nws-read-sum li::before{
+  content:"";position:absolute;left:1px;top:7px;width:4px;height:4px;
+  border-radius:50%;background:var(--text-3);opacity:.85;
+}
 .nws-read-hero{
   margin:0 0 12px;border-radius:12px;overflow:hidden;
   background:var(--lg-row-hover);aspect-ratio:16/9;
@@ -2710,7 +2791,7 @@ html[data-theme=light] #mktHmModal .idx-map rect[fill="#ffffff"]{fill:#0b0c10!im
 .nws-read-note{
   margin:12px 0 0;padding:9px 0 0;border-top:1px solid var(--lg-divider);
   font-size:11.5px;line-height:1.55;letter-spacing:-.01em;
-  color:var(--text-3);background:transparent;
+  color:var(--text-2);background:transparent;
 }
 .nws-read-note[hidden]{display:none!important}
 .nws-read-rel{margin-top:16px;border-top:1px solid var(--lg-divider);padding-top:12px}
@@ -2739,6 +2820,61 @@ html[data-theme=light] #mktHmModal .idx-map rect[fill="#ffffff"]{fill:#0b0c10!im
   font-size:13px;font-weight:500;letter-spacing:-.01em;text-decoration:none;
 }
 .nws-read-src:active{opacity:.65}
+
+/* 본문이 없을 때는 빈 회색 상자를 남기지 않는다 */
+.nws-read-text[hidden]{display:none!important}
+
+/* ---------- 환율 시트: 그래프 눈금·보조 문구 ---------- */
+.fxm-chart{color:var(--text-3)}
+.fxm-chart svg{color:var(--text-3)}
+.fxm-chart text{
+  fill:var(--text-3);font-family:var(--font-mono);font-size:9px;
+  font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.fxm-note{
+  margin:8px 2px 0;font-size:10.5px;line-height:1.5;letter-spacing:-.01em;
+  color:var(--text-3);
+}
+.fxm-note[hidden]{display:none!important}
+
+/* ---------- 기사 읽기 시트의 Free 광고 슬롯 (#zxFreeAdSlotReader) ----------
+   기존 #zxFreeAdSlot / #zxFreeAdSlotIndices 와 같은 모양·같은 규칙.
+   무료 플랜에서만 보이고 Pro 면 JS 가 hidden 을 걸어 빈 상자가 남지 않는다. */
+#zxFreeAdSlotReader{margin:16px 0 0}
+#zxFreeAdSlotReader[hidden]{display:none!important}
+#zxFreeAdSlotReader .zx-ad-in{
+  display:flex;align-items:center;gap:9px;min-height:56px;padding:0 12px;
+  border:1px solid var(--lg-border-soft);border-radius:16px;
+  background:var(--lg-grad),var(--lg-fill-soft);box-shadow:var(--lg-inset);
+  color:var(--text-2);
+}
+#zxFreeAdSlotReader .zx-ad-pill{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  height:16px;padding:0 6px;border-radius:999px;
+  border:1px solid var(--lg-border-soft);background:var(--lg-row-hover);
+  color:var(--text-3);font-family:var(--font-mono);font-size:9px;font-weight:500;
+  line-height:1;letter-spacing:.1em;
+}
+#zxFreeAdSlotReader .zx-ad-lbl{
+  flex:1 1 auto;min-width:0;font-size:12px;line-height:1.3;letter-spacing:-.01em;
+  color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#zxFreeAdSlotReader .zx-ad-lbl b{font-weight:500;color:var(--body)}
+#zxFreeAdSlotReader .zx-ad-cta{
+  flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;
+  border-radius:999px;border:1px solid var(--lg-border-soft);
+  background:var(--lg-row-hover);color:var(--text);
+  font-family:inherit;font-size:11px;font-weight:500;letter-spacing:-.01em;
+  white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background-color 180ms var(--ease),border-color 180ms var(--ease);
+}
+#zxFreeAdSlotReader .zx-ad-cta:active{opacity:.7}
+#zxFreeAdSlotReader .zx-ad-arrow{font-size:11px;line-height:1;opacity:.65}
+html[data-zxmotion="off"] #zxFreeAdSlotReader .zx-ad-cta{transition:none!important}
+html.zx-glass-on #zxFreeAdSlotReader .zx-ad-in{
+  background-color:var(--zx-tint)!important;background-image:var(--zx-sheen)!important;
+  border-color:var(--zx-edge)!important;box-shadow:var(--zx-lift)!important;
+}
 
 </style>
 </head><body class="bg-slate-900 text-slate-100 min-h-screen"><div id="zxBootVeil" aria-hidden="true"><div class="zx-boot-inner"><svg class="zx-boot-logo" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><span class="zx-boot-bar"><i></i></span></div></div><script id="zxSessionGate">(function(){try{var d=document.documentElement,h=!1;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);k&&0===k.indexOf("sb-")&&k.indexOf("auth-token")>-1&&(h=!0)}}catch(e){}if(!h){d.classList.add("zx-nosession");try{new MutationObserver(function(){try{window.flxIsSignedIn&&window.flxIsSignedIn()&&d.classList.remove("zx-nosession")}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]})}catch(e){}}}catch(e){}})();</script><svg class="flx-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="flxEmDark" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10e8a6"/><stop offset="1" stop-color="#00d4aa"/></linearGradient><linearGradient id="flxEmLight" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg><div id="flxLogin" class="flx-login is-anim" role="dialog" aria-modal="true" aria-labelledby="heading" hidden aria-hidden="true"><div class="flx-scrim"></div><div class="flx-aura" aria-hidden="true"></div><div class="flx-card" id="flxCard"><section class="flx-view is-on" id="flxViewLogin" aria-labelledby="heading"><div class="flx-head"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="heading" data-i18n="login.heading">Login</h2></div><form class="flx-form" id="flxLoginForm" novalidate autocomplete="on"><button type="button" class="flx-google" id="flxGoogleLogin" aria-label="Google로 계속하기" data-i18n-aria="auth.google"><svg class="flx-google__ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span class="flx-google__label" data-i18n="auth.google">Google로 계속하기</span></button><div class="flx-or" role="separator" aria-label="또는" data-i18n-aria="auth.googleOr"><span data-i18n="auth.googleOr">또는</span></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxUser" name="email" type="email" placeholder="Email" data-i18n-ph="login.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="login.email"></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="10.4" width="15.6" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg><input class="input-field" id="flxPassword" name="password" type="password" placeholder="Password" data-i18n-ph="login.password" autocomplete="current-password" aria-label="Password" data-i18n-aria="login.password"><button type="button" class="flx-eye" id="flxEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><p class="flx-status" id="flxStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxLoginBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="login.submit">Login</span></button><button type="button" class="button2" id="flxSignupBtn" data-i18n="login.signup">Sign Up</button></div><button type="button" class="button3" id="flxForgotBtn" data-i18n="login.forgot">Forgot Password</button></form></section><section class="flx-view" id="flxViewSignup" aria-labelledby="signupHeading" hidden><div class="flx-head flx-head--sub"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="signupHeading" data-i18n="signup.heading">계정 만들기</h2><p class="flx-sub" data-i18n="signup.sub">이메일과 비밀번호, 약관 동의만 하면 바로 시작할 수 있습니다.</p></div><form class="flx-form" id="flxSignupForm" novalidate autocomplete="on"><button type="button" class="flx-google" id="flxGoogleSignup" aria-label="Google로 계속하기" data-i18n-aria="auth.google"><svg class="flx-google__ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span class="flx-google__label" data-i18n="auth.google">Google로 계속하기</span></button><div class="flx-or" role="separator" aria-label="또는" data-i18n-aria="auth.googleOr"><span data-i18n="auth.googleOr">또는</span></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxSignupEmail" name="email" type="email" placeholder="Email" data-i18n-ph="signup.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="signup.email"></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="10.4" width="15.6" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg><input class="input-field" id="flxSignupPassword" name="new-password" type="password" placeholder="Password" data-i18n-ph="signup.password" autocomplete="new-password" aria-label="Password" data-i18n-aria="signup.password"><button type="button" class="flx-eye" id="flxSignupEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l7 2.7v5.2c0 4-3 6.6-7 8.1-4-1.5-7-4.1-7-8.1V6.3z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg><input class="input-field" id="flxSignupConfirm" name="confirm-password" type="password" placeholder="Confirm password" data-i18n-ph="signup.confirm" autocomplete="new-password" aria-label="Confirm password" data-i18n-aria="signup.confirm"><button type="button" class="flx-eye" id="flxSignupConfirmEye" aria-label="비밀번호 표시" data-i18n-aria="login.show" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12S5.8 5.9 12 5.9 21.7 12 21.7 12 18.2 18.1 12 18.1 2.3 12 2.3 12Z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div><div class="flx-agree" id="flxAgree" role="group" aria-label="약관 동의" data-i18n-aria="signup.agreeAria"><label class="flx-agree__all"><span class="zyx-check-wrap" id="flxAgreeAllWrap"><input type="checkbox" class="zyx-check" id="flxAgreeAll"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg><span class="zyx-check-dash" aria-hidden="true"></span></span><span class="flx-agree__text" data-i18n="signup.agreeAll">전체 동의</span></label><div class="flx-agree__list"><div class="flx-agree__row" id="flxAgreeTermsRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreeTerms" data-required="1"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag" data-i18n="signup.tagRequired">[필수]</i><span data-i18n="signup.agreeTerms">만 14세 이상이며 서비스 이용약관에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="service" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="flx-agree__row" id="flxAgreePrivacyRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreePrivacy" data-required="1"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag" data-i18n="signup.tagRequired">[필수]</i><span data-i18n="signup.agreePrivacy">개인정보 수집 및 이용에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="privacy" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="flx-agree__row" id="flxAgreeMarketingRow"><label class="flx-agree__item"><span class="zyx-check-wrap"><input type="checkbox" class="zyx-check" id="flxAgreeMarketing"><svg class="zyx-check-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.5 6.4 11.5 12.6 4.9"/></svg></span><span class="flx-agree__text"><i class="flx-agree__tag flx-agree__tag--opt" data-i18n="signup.tagOptional">[선택]</i><span data-i18n="signup.agreeMarketing">투자 인사이트 및 업데이트 알림 수신에 동의합니다</span></span></label><button type="button" class="flx-agree__view" data-terms="marketing" aria-haspopup="dialog"><span data-i18n="signup.view">보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div></div><p class="flx-status" id="flxSignupStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxSignupSubmitBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="signup.submit">가입하기</span></button></div></form><div class="flx-foot"><button type="button" class="flx-back" id="flxBackFromSignup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span data-i18n="auth.back">로그인으로 돌아가기</span></button></div></section><section class="flx-view" id="flxViewForgot" aria-labelledby="forgotHeading" hidden><div class="flx-head flx-head--sub"><svg class="flx-logo flx-logo-card" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg><p class="flx-tagline">Portfolio &amp; Market Terminal</p><h2 class="flx-heading" id="forgotHeading" data-i18n="forgot.heading">비밀번호 재설정</h2><p class="flx-sub" data-i18n="forgot.sub">가입한 이메일로 재설정 링크를 보내 드립니다.</p></div><form class="flx-form" id="flxForgotForm" novalidate autocomplete="on"><div class="field"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/></svg><input class="input-field" id="flxForgotEmail" name="email" type="email" placeholder="Email" data-i18n-ph="forgot.email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email" data-i18n-aria="forgot.email"></div><p class="flx-status" id="flxForgotStatus" role="status" aria-live="polite"></p><div class="btn"><button type="submit" class="button1" id="flxForgotSubmitBtn"><span class="flx-spin" aria-hidden="true"></span><span class="flx-btn-label" data-i18n="forgot.submit">재설정 메일 보내기</span></button></div></form><div class="flx-foot"><button type="button" class="flx-back" id="flxBackFromForgot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span data-i18n="auth.back">로그인으로 돌아가기</span></button></div></section></div></div><div class="flx-terms" id="flxTermsModal" role="dialog" aria-modal="true" aria-labelledby="flxTermsTitle" aria-describedby="flxTermsMeta" hidden><div class="flx-terms__scrim" data-terms-close></div><div class="flx-terms__sheet" role="document"><span class="flx-terms__grab" aria-hidden="true"></span><div class="flx-terms__head"><div class="flx-terms__titles"><p class="flx-terms__kicker"><i aria-hidden="true"></i><span>ZYXNE</span></p><h3 class="flx-terms__title" id="flxTermsTitle">서비스 이용약관</h3><p class="flx-terms__meta" id="flxTermsMeta">시행일 2026년 12월 5일 · v1.1</p></div><button type="button" class="flx-terms__close" id="flxTermsClose" aria-label="약관 닫기" data-i18n-aria="terms.closeAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="flx-terms__body" id="flxTermsBody" tabindex="0" role="region" aria-labelledby="flxTermsTitle"></div><div class="flx-terms__foot"><button type="button" class="flx-terms__btn flx-terms__btn--ghost" id="flxTermsDismiss" data-i18n="terms.close">닫기</button><span class="spacer" aria-hidden="true"></span><button type="button" class="flx-terms__btn flx-terms__btn--solid" id="flxTermsAgree" data-i18n="terms.agreeClose">동의하고 닫기</button></div></div></div><div class="chrome-top sticky top-0 z-40"><header class="dash-head"><div class="dash-brand"><h1 class="page-title flx-brand"><svg class="flx-logo flx-logo-head" viewBox="0 0 1160 276" role="img" aria-label="ZYXNE"><path class="flx-ink" d="M 0 0 L 200 0 L 200 56 L 56 220 L 200 220 L 200 276 L 0 276 L 0 220 L 144 56 L 0 56 Z"/><path class="flx-ink" d="M 246 0 L 302 0 L 371.89 167.81 L 330.11 192.19 Z"/><path class="flx-ink" d="M 400 0 L 456 0 L 377.07 187.1 L 324.93 172.9 Z"/><path class="flx-ink" d="M 323 150 L 379 150 L 379 276 L 323 276 Z"/><path class="flx-ink" d="M 498 0 L 554 0 L 698 276 L 642 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 794 276 L 738 276 Z"/><path class="flx-ink" d="M 882 0 L 938 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 738 0 L 794 0 L 938 276 L 882 276 Z"/><path class="flx-ink" d="M 990 0 L 1046 0 L 1046 276 L 990 276 Z"/><path class="flx-ink" d="M 990 0 L 1160 0 L 1160 56 L 990 56 Z"/><path class="flx-ink" d="M 990 110 L 1144 110 L 1144 166 L 990 166 Z"/><path class="flx-ink" d="M 990 220 L 1160 220 L 1160 276 L 990 276 Z"/><path class="flx-em" d="M 650 0 L 690 0 L 546 276 L 506 276 Z"/></svg></h1></div><div class="flx-auth" id="flxAuthArea"><button type="button" class="zx-bell zx-hsearch" id="zxSearchBtn" aria-haspopup="dialog" aria-label="종목 검색" title="종목 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="zx-bell-wrap"><button type="button" class="zx-bell" id="zxBell" aria-haspopup="dialog" aria-label="가격 알림" title="가격 알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.6a6 6 0 1 0-12 0c0 4.2-1.5 5.6-2.2 6.4-.3.4-.1 1 .5 1h15.4c.6 0 .8-.6.5-1-.7-.8-2.2-2.2-2.2-6.4Z"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/></svg><span class="zx-bell-badge" id="zxBellBadge" hidden></span></button></div><button type="button" class="flx-header-login" id="flxHeaderLogin" onclick="openFlxLogin()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5h3.1A2.4 2.4 0 0 1 20 5.9v12.2a2.4 2.4 0 0 1-2.4 2.4h-3.1"/><path d="M9.8 16.4 15 12 9.8 7.6"/><path d="M15 12H3.6"/></svg><span data-i18n="header.login">로그인</span></button><div class="flx-account" id="flxAccount" hidden><span class="flx-account__mail" id="flxAccountEmail"></span><button type="button" class="flx-header-login flx-header-logout" id="flxHeaderLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5H6.4A2.4 2.4 0 0 0 4 5.9v12.2a2.4 2.4 0 0 0 2.4 2.4h3.1"/><path d="M9.8 16.4 15 12 9.8 7.6"/><path d="M15 12h9"/></svg><span data-i18n="header.logout">로그아웃</span></button></div></div><p class="page-sub" hidden>보유 종목 평가, 지수 히트맵, 시세 차트</p><p id="catalogSyncNote" hidden></p></header><nav class="tab-strip" id="tabStrip" role="tablist" aria-label="대시보드 탭" data-i18n-aria="tabs.aria"><div class="tp-bar" id="tabPillBar"><span class="tp-pill" id="tabPill" aria-hidden="true"></span><button type="button" class="chrome-tab on" id="tab-portfolio" role="tab" aria-selected="true" aria-controls="page-portfolio" onclick="switchTab('portfolio')" data-i18n="tabs.portfolio">포트폴리오</button><button type="button" class="chrome-tab" id="tab-quotes" role="tab" aria-selected="false" aria-controls="page-quotes" onclick="switchTab('quotes')" data-i18n="tabs.quotes">지수</button><button type="button" class="chrome-tab" id="tab-news" role="tab" aria-selected="false" aria-controls="page-news" onclick="switchTab('news')" data-i18n="tabs.news">뉴스</button><button type="button" class="chrome-tab" id="tab-charts" role="tab" aria-selected="false" aria-controls="page-charts" onclick="switchTab('charts')" data-i18n="tabs.charts">종목 차트</button><button type="button" class="chrome-tab" id="tab-settings" role="tab" aria-selected="false" aria-controls="settingsModal" onclick="switchTab('settings')" data-i18n="tabs.settings">설정</button></div></nav></div><main class="max-w-7xl mx-auto py-6 space-y-8"><div class="tab-viewport" id="tabViewport"><div class="tab-track" id="tabTrack"><div id="page-portfolio" class="tab-page space-y-6"><section id="statGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"><div class="stat-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 backdrop-blur shadow-sm"><div class="stat-head flex justify-between items-center text-slate-400 mb-2"><span class="stat-label" data-i18n="stat.totalValue">총 평가 금액</span><i data-lucide="wallet"></i></div><div id="totalValue" class="stat-value text-2xl font-bold font-mono tracking-tight text-white">₩ 0</div><div class="stat-sub text-xs text-slate-400 mt-2 flex items-center gap-1.5"><span data-i18n="stat.totalCost">총 투자원금:</span><span id="totalCost" class="font-mono text-slate-300">₩ 0</span></div></div><div class="stat-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 backdrop-blur shadow-sm"><div class="stat-head flex justify-between items-center text-slate-400 mb-2"><span class="stat-label" data-i18n="stat.totalProfit">총 평가 손익</span><i data-lucide="pie-chart"></i></div><div id="totalProfit" class="stat-value text-2xl font-bold font-mono tracking-tight">₩ 0</div><div class="stat-sub text-xs text-slate-400 mt-2 flex items-center gap-1.5"><span data-i18n="stat.totalReturn">전체 수익률:</span><span id="totalReturnRate" class="font-mono font-semibold">0.00%</span></div></div><div class="stat-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 backdrop-blur shadow-sm"><div class="stat-head flex justify-between items-center text-slate-400 mb-2"><span class="stat-label" data-i18n="stat.kr">국내 주식</span><span class="stat-label">KRW</span></div><div id="krValue" class="stat-value text-2xl font-bold font-mono tracking-tight text-slate-100">₩ 0</div><div class="stat-sub text-xs text-slate-400 mt-2 flex items-center gap-1.5"><span data-i18n="stat.krProfit">국내 손익:</span><span id="krProfit" class="font-mono">₩ 0 (0.0%)</span></div></div><div class="stat-card bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 backdrop-blur shadow-sm"><div class="stat-head flex justify-between items-center text-slate-400 mb-2"><span class="stat-label" data-i18n="stat.us">미국 주식</span><span class="stat-label">USD</span></div><div id="usValue" class="stat-value text-2xl font-bold font-mono tracking-tight text-slate-100">$ 0</div><div class="stat-sub text-xs text-slate-400 mt-2 flex items-center gap-1.5"><span data-i18n="stat.usKrw">원화 환산:</span><span id="usValueKrw" class="font-mono text-slate-300">₩ 0</span></div></div></section>
@@ -2843,8 +2979,30 @@ html[data-theme=light] #mktHmModal .idx-map rect[fill="#ffffff"]{fill:#0b0c10!im
     </div>
     <div class="lg-body mkt-hm-body">
       <p class="mkt-hm-desc" id="mktHmDesc">칸 크기는 지수 안 비중, 색은 전일 대비 등락입니다. 상승은 빨강, 하락은 파랑입니다.</p>
-      <div id="indexMapTabs" class="idx-tabs"></div>
       <div class="idx-map" id="indexHeatmap"><div class="hm-empty">구성종목을 불러오는 중…</div></div>
+    </div>
+  </div>
+</div>
+<div id="mktFxModal" class="lg-modal hidden" role="dialog" aria-modal="true" aria-labelledby="fxMName" aria-hidden="true">
+  <div class="lg-scrim" data-lg-close></div>
+  <div class="lg-sheet">
+    <div class="lg-head">
+      <h3 id="fxMHead"><span id="fxMName">달러 / 원</span><span class="mkt-hm-kicker" id="fxMSym">USD/KRW</span></h3>
+      <button type="button" class="lg-close" id="mktFxClose" aria-label="환율 그래프 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="lg-body mkt-fx-body">
+      <div class="fxm-top">
+        <b class="fxm-val" id="fxMVal">—</b>
+        <span class="fxm-chg" id="fxMChg">—</span>
+      </div>
+      <div class="fxm-chart" id="fxChart"><div class="fxm-empty">불러오는 중…</div></div>
+      <div class="fxm-stats"><span>고가 <b id="fxMHi">—</b></span><span>저가 <b id="fxMLo">—</b></span><span id="fxMRange">최근 1개월</span></div>
+      <p class="fxm-note" id="fxMNote" hidden></p>
+      <div class="fxm-seg" id="fxMSeg" role="tablist" aria-label="기간">
+        <button type="button" role="tab" data-fxr="1w" aria-selected="false">1주</button>
+        <button type="button" role="tab" data-fxr="1m" aria-selected="true" class="on">1개월</button>
+        <button type="button" role="tab" data-fxr="3m" aria-selected="false">3개월</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2856,12 +3014,23 @@ html[data-theme=light] #mktHmModal .idx-map rect[fill="#ffffff"]{fill:#0b0c10!im
       <button type="button" class="lg-close" id="nwsReadClose" aria-label="기사 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="lg-body nws-read-body">
+      <div class="nws-read-sum" id="nwsReadSum" hidden>
+        <div class="nws-read-sum-h"><b>이슈 요약</b><span id="nwsReadSumN"></span></div>
+        <ul id="nwsReadSumList"></ul>
+      </div>
       <div class="nws-read-hero" id="nwsReadHero" hidden><img id="nwsReadImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" decoding="async"></div>
       <h3 id="nwsReadTitle"></h3>
       <p class="nws-read-meta" id="nwsReadMeta"></p>
       <div class="nws-read-text" id="nwsReadText"></div>
       <p class="nws-read-note" id="nwsReadNote" hidden></p>
       <div class="nws-read-rel" id="nwsReadRelated" hidden></div>
+      <section id="zxFreeAdSlotReader" class="zx-ad" role="complementary" aria-label="광고" hidden>
+        <div class="zx-ad-in">
+          <span class="zx-ad-pill" aria-hidden="true">AD</span>
+          <span class="zx-ad-lbl"><b class="zx-ad-brand">Zyxne Free</b><span class="zx-ad-lbl-txt"> · 광고 영역</span></span>
+          <button type="button" class="zx-ad-cta" aria-label="Pro 플랜으로 광고 없이 보기"><span class="zx-ad-cta-txt">광고 없이 보기</span><span class="zx-ad-arrow" aria-hidden="true">&rarr;</span></button>
+        </div>
+      </section>
       <a class="nws-read-src" id="nwsReadSrc" target="_blank" rel="noopener noreferrer"><span id="nwsReadSrcTxt">원문 열기</span><span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -5005,7 +5174,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   var SETTLE_MS = 900;   /* 플랜을 못 받아 왔을 때 슬롯을 늦게라도 띄우는 시간 */
 
   /* 화면에 놓인 광고 슬롯 — 순서대로(첫 슬롯이 네이티브 배너를 맡는다) */
-  var SLOTS = ['zxFreeAdSlot', 'zxFreeAdSlotIndices'];
+  var SLOTS = ['zxFreeAdSlot', 'zxFreeAdSlotIndices', 'zxFreeAdSlotReader'];
 
   window.ZYXNE_ADMOB = {
     appId: APP_ID,
@@ -8413,13 +8582,16 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function fxRow(card) {
     var row = rowBase('💱', card.name, card.unit || card.symbol || '');
     row.appendChild(rowSpark(card));
-    row.setAttribute('data-static', '1');
     var end = el('div', 'mkt-end');
     end.appendChild(el('b', null, card.live ? card.price : '—'));
     var chg = el('i', null, card.live ? (card.pct || '') : L('시세 대기', 'Waiting'));
     if (card.live) chg.className += card.isUp ? ' up' : ' down';
     end.appendChild(chg);
     row.appendChild(end);
+    row.setAttribute('data-fx', String(card.id || ''));
+    row.setAttribute('aria-label', L(card.name + ' 환율 그래프 보기', 'Open ' + card.name + ' chart'));
+    row.appendChild(chevIcon());
+    row.addEventListener('click', function () { mktOpenFx(card.id); });
     return row;
   }
 
@@ -8595,10 +8767,24 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }
   }
 
+  /* 지수 이름은 탭 목록 대신 여기서 붙인다(히트맵 시트 상단의 지수 전환 버튼은 없음) */
+  var IDX_TITLES = {
+    kospi: ['코스피', 'KOSPI'],
+    kosdaq: ['코스닥', 'KOSDAQ'],
+    sp500: ['S&P 500', 'S&P 500'],
+    nasdaq100: ['나스닥 100', 'NASDAQ 100'],
+    nasdaq: ['나스닥 100', 'NASDAQ 100'],
+    dow: ['다우존스', 'Dow Jones'],
+    russell1000: ['러셀 1000', 'Russell 1000'],
+    russell2000: ['러셀 2000', 'Russell 2000']
+  };
+  var HM = { id: 'sp500' };
   function hmTitleSync() {
-    var t = $('mktHmTitle'), on = doc.querySelector('#indexMapTabs .idx-tab.on');
-    if (t && on) t.textContent = on.textContent || '';
-    var d = $('mktHmDesc');
+    var t = $('mktHmTitle'), d = $('mktHmDesc');
+    var card = (window.zxMarketIndices || []).filter(function (c) { return c && c.id === HM.id; })[0];
+    var map = IDX_TITLES[HM.id];
+    var name = map ? L(map[0], map[1]) : String((card && card.name) || '');
+    if (t && name) t.textContent = name;
     if (d) d.textContent = L('칸 크기는 지수 안 비중, 색은 전일 대비 등락입니다. 상승은 빨강, 하락은 파랑입니다.', 'Tile size is index weight, color is the daily change.');
   }
   function mktHmCloseModal() {
@@ -8610,7 +8796,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function mktOpenHeatmap(id) {
     var m = $('mktHmModal');
     if (!m) return;
-    var card = (window.zxMarketIndices || []).filter(function (c) { return c.id === id; })[0];
+    HM.id = id || 'sp500';
+    var card = (window.zxMarketIndices || []).filter(function (c) { return c.id === HM.id; })[0];
     var t = $('mktHmTitle');
     if (t && card && card.name) t.textContent = card.name;
     m.setAttribute('aria-hidden', 'false');
@@ -8620,6 +8807,271 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       try { if (typeof window.renderIndexHeatmap === 'function') window.renderIndexHeatmap(); } catch (e) {}
       hmTitleSync();
     }, 90);
+  }
+
+  /* ==========================================================================
+     1c. 환율 그래프 시트 (#mktFxModal)
+        - 환율 행을 누르면 독립 창이 열리고, 은은한 영역 라인 그래프를 크게 보여 준다.
+        - 실제 시세(야후 OHLCV) → 저장된 스파크 → 현재가 기준 부드러운 추정 순으로
+          안전하게 대체해 어떤 경우에도 오류 없이 그린다.
+     ========================================================================== */
+  var FXM = { id: '', range: '1m', seq: 0, fetch: 0, last: null, cache: {}, rz: 0, gid: 0 };
+  var FX_RANGES = [
+    { id: '1w', range: '5d', interval: '1h', ko: '최근 1주', en: 'Last 1W', short: ['1주', '1W'] },
+    { id: '1m', range: '1mo', interval: '1d', ko: '최근 1개월', en: 'Last 1M', short: ['1개월', '1M'] },
+    { id: '3m', range: '3mo', interval: '1d', ko: '최근 3개월', en: 'Last 3M', short: ['3개월', '3M'] }
+  ];
+  function fxRangeDef(id) {
+    for (var i = 0; i < FX_RANGES.length; i++) if (FX_RANGES[i].id === id) return FX_RANGES[i];
+    return FX_RANGES[1];
+  }
+  function fxCardById(id) {
+    var list = window.zxFxRates || [];
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i];
+    return list[0] || null;
+  }
+  function fxDecimals(card) {
+    var d = card && card.decimals != null ? Number(card.decimals) : 2;
+    return isFinite(d) ? Math.min(4, Math.max(0, d)) : 2;
+  }
+  function fxFmt(v, card) {
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    var d = fxDecimals(card);
+    try { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    catch (e) { return n.toFixed(d); }
+  }
+  function fxAxis(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    var a = Math.abs(n);
+    return n.toFixed(a >= 100 ? 1 : a >= 10 ? 2 : 3);
+  }
+  /* SVG 문자열 안에 들어가는 글자(aria-label)는 속성 이스케이프한다 */
+  function escAttr(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fxTitle(card) {
+    if (!card) return L('환율', 'FX');
+    var name = String(card.name || card.unit || '');
+    if (isEn() && card.unit) return String(card.unit);
+    return name.replace(/\s*\/\s*/, ' / ');
+  }
+  function fxSynth(card, rangeId) {
+    var n = rangeId === '1w' ? 30 : rangeId === '1m' ? 26 : 64;
+    var price = num(card && card.price);
+    if (!price) price = 1;
+    var seed = sparkSeed(sparkId(card) + '|' + rangeId + '|' + String(price));
+    var pct = Math.abs(num(card && card.pct) || 0.4);
+    var dir = (card && card.live) ? (card.isUp ? 1 : -1) : 1;
+    var drift = dir * Math.min(2.4, Math.max(0.25, pct)) / 100;
+    var out = [], walk = 0, i;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for (i = 0; i < n; i++) {
+      walk = walk * 0.74 + (rnd() - 0.5) * 0.016;
+      out.push(price * (1 - drift + drift * (i / (n - 1)) + walk));
+    }
+    out[n - 1] = price;
+    return out;
+  }
+  function fxSeries(card) {
+    var key = FXM.id + '|' + FXM.range;
+    var hit = FXM.cache[key];
+    if (hit && hit.v && hit.v.length > 2) return { v: hit.v.slice(), real: true };
+    if (FXM.range !== '3m') {
+      var s = sparkSeries(card);
+      if (s && s.v && s.v.length > 2) return { v: s.v.slice(), real: !!s.real };
+    }
+    return { v: fxSynth(card, FXM.range), real: false };
+  }
+  function fxDownsample(v, max) {
+    if (!v || v.length <= max) return v || [];
+    var out = [], step = (v.length - 1) / (max - 1), i;
+    for (i = 0; i < max; i++) out.push(v[Math.round(i * step)]);
+    return out;
+  }
+  function fxTone(card, up) {
+    try { return up ? (window.zxSem ? window.zxSem.up() : '#f04452') : (window.zxSem ? window.zxSem.down() : '#3182f6'); }
+    catch (e) { return up ? '#f04452' : '#3182f6'; }
+  }
+  /* 포인트들을 부드러운 베지어 곡선(Catmull-Rom)으로 잇는다 */
+  function fxSmooth(pts, top, bottom) {
+    var n = pts.length;
+    if (!n) return '';
+    var d = 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
+    if (n === 1) return d;
+    for (var i = 0; i < n - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      var t = 0.22;
+      var c1x = p1.x + (p2.x - p0.x) * t, c1y = p1.y + (p2.y - p0.y) * t;
+      var c2x = p2.x - (p3.x - p1.x) * t, c2y = p2.y - (p3.y - p1.y) * t;
+      c1y = Math.max(top, Math.min(bottom, c1y));
+      c2y = Math.max(top, Math.min(bottom, c2y));
+      d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' + p2.x.toFixed(1) + ',' + p2.y.toFixed(1);
+    }
+    return d;
+  }
+
+  function fxPaintHeader(card) {
+    var nm = $('fxMName'), sym = $('fxMSym'), val = $('fxMVal'), chg = $('fxMChg');
+    if (nm) nm.textContent = fxTitle(card);
+    if (sym) sym.textContent = String((card && (card.unit || card.symbol)) || '');
+    if (val) val.textContent = (card && card.live) ? String(card.price) : '—';
+    if (chg) {
+      var t = '';
+      if (card && card.live) {
+        var c = String(card.change || ''), p = String(card.pct || '');
+        t = c && p ? c + ' (' + p + ')' : (c || p);
+      }
+      chg.textContent = t || L('전일 대비 —', 'vs. previous close —');
+      chg.className = 'fxm-chg' + ((card && card.live) ? (card.isUp ? ' up' : ' down') : '');
+    }
+  }
+
+  function fxPaintSeg() {
+    var bar = $('fxMSeg');
+    if (!bar) return;
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-fxr]'), function (b) {
+      var on = b.getAttribute('data-fxr') === FXM.range;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      var rg = fxRangeDef(b.getAttribute('data-fxr'));
+      b.textContent = L(rg.short[0], rg.short[1]);
+    });
+  }
+
+  function fxPaintStats(card, ser) {
+    var hi = $('fxMHi'), lo = $('fxMLo'), rg = $('fxMRange'), note = $('fxMNote');
+    var v = (ser && ser.v) || [];
+    var min = Infinity, max = -Infinity;
+    v.forEach(function (x) { var n = Number(x); if (isFinite(n)) { if (n < min) min = n; if (n > max) max = n; } });
+    if (hi) hi.textContent = isFinite(max) ? fxFmt(max, card) : '—';
+    if (lo) lo.textContent = isFinite(min) ? fxFmt(min, card) : '—';
+    if (rg) rg.textContent = L(fxRangeDef(FXM.range).ko, fxRangeDef(FXM.range).en);
+    if (note) {
+      note.textContent = (ser && ser.real) ? '' : L('실시간 시세를 받지 못해 현재가 기준 흐름으로 보여 줍니다.', 'Live history unavailable — showing an estimated curve from the current rate.');
+      note.hidden = !!(ser && ser.real) || !v.length;
+    }
+  }
+
+  function fxPaintChart() {
+    var host = $('fxChart');
+    if (!host) return;
+    var card = fxCardById(FXM.id);
+    var ser = fxSeries(card);
+    var v = fxDownsample(ser.v, 90);
+    FXM.last = { v: v, real: ser.real };
+    var box = host.getBoundingClientRect();
+    var W = Math.max(140, Math.round(box.width - 18));
+    var H = Math.max(110, Math.round(box.height - 18));
+    var padL = 2, padR = 46, padT = 12, padB = 15;
+    var innerW = Math.max(20, W - padL - padR), innerH = Math.max(20, H - padT - padB);
+    var min = Infinity, max = -Infinity, i;
+    for (i = 0; i < v.length; i++) { var n0 = Number(v[i]); if (isFinite(n0)) { if (n0 < min) min = n0; if (n0 > max) max = n0; } }
+    if (!isFinite(min) || !isFinite(max)) {
+      host.textContent = '';
+      var emp = el('div', 'fxm-empty', L('그래프를 그릴 시세가 없습니다.', 'No data to draw.'));
+      host.appendChild(emp);
+      return;
+    }
+    if (max - min < 1e-9) { min -= Math.abs(max) * 0.001 || 0.01; max += Math.abs(max) * 0.001 || 0.01; }
+    var span = max - min;
+    var N = v.length;
+    function X(k) { return padL + (N <= 1 ? innerW / 2 : (k / (N - 1)) * innerW); }
+    function Y(val) { return padT + (1 - ((val - min) / span)) * innerH; }
+    var pts = [];
+    for (i = 0; i < N; i++) pts.push({ x: X(i), y: Y(Number(v[i])) });
+    var up = (N > 1) ? Number(v[N - 1]) >= Number(v[0]) : !!(card && card.isUp);
+    var tone = fxTone(card, up);
+    var gid = 'fxg' + (++FXM.gid);
+    var line = fxSmooth(pts, padT, padT + innerH);
+    var area = line + ' L' + pts[N - 1].x.toFixed(1) + ',' + (padT + innerH) + ' L' + pts[0].x.toFixed(1) + ',' + (padT + innerH) + ' Z';
+    var baseY = Y(Number(v[0]));
+    var hiY = Y(max), loY = Y(min);
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + escAttr(fxTitle(card) + ' ' + L('환율 그래프', 'rate chart')) + '">';
+    svg += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + tone + '" stop-opacity=".20"/>' +
+      '<stop offset="1" stop-color="' + tone + '" stop-opacity=".01"/></linearGradient></defs>';
+    /* 고가·저가·기준선 — 은은한 점선 */
+    function dash(y) { return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + innerW).toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="currentColor" stroke-opacity=".16" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>'; }
+    svg += '<g class="fxm-guides">' + dash(hiY) + dash(loY);
+    if (Math.abs(baseY - hiY) > 6 && Math.abs(baseY - loY) > 6) svg += dash(baseY);
+    svg += '</g>';
+    svg += '<path d="' + area + '" fill="url(#' + gid + ')" stroke="none"/>';
+    svg += '<path d="' + line + '" fill="none" stroke="' + tone + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+    svg += '<circle cx="' + pts[N - 1].x.toFixed(1) + '" cy="' + pts[N - 1].y.toFixed(1) + '" r="2.8" fill="' + tone + '" stroke="var(--bg)" stroke-width="1.4"/>';
+    /* 오른쪽 눈금: 고가 · 저가 */
+    svg += '<text x="' + (W - 1) + '" y="' + (hiY + 3).toFixed(1) + '" text-anchor="end">' + fxAxis(max) + '</text>';
+    svg += '<text x="' + (W - 1) + '" y="' + (loY + 3).toFixed(1) + '" text-anchor="end">' + fxAxis(min) + '</text>';
+    /* 아래쪽: 기간 시작 · 지금 */
+    svg += '<text x="' + padL + '" y="' + (H - 3) + '" text-anchor="start">' + L(fxRangeDef(FXM.range).ko.replace('최근 ', ''), fxRangeDef(FXM.range).en.replace('Last ', '')) + '</text>';
+    svg += '<text x="' + (padL + innerW).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="end">' + L('지금', 'now') + '</text>';
+    svg += '</svg>';
+    host.innerHTML = svg;
+    fxPaintStats(card, FXM.last);
+  }
+
+  function fxPaint() {
+    var card = fxCardById(FXM.id);
+    fxPaintHeader(card);
+    fxPaintSeg();
+    fxPaintChart();
+  }
+
+  function fxLoad() {
+    var card = fxCardById(FXM.id);
+    if (!card || !card.symbol) return;
+    if (typeof window.fetchLiveOhlcv !== 'function') return;
+    var key = FXM.id + '|' + FXM.range;
+    var hit = FXM.cache[key];
+    if (hit && hit.v && hit.v.length > 2 && Date.now() - (hit.at || 0) < 10 * 60 * 1000) return;
+    var def = fxRangeDef(FXM.range);
+    var seq = ++FXM.fetch;
+    var host = $('fxChart');
+    if (host) host.classList.add('is-loading');
+    window.fetchLiveOhlcv(card.symbol, def.range, def.interval).then(function (q) {
+      if (seq !== FXM.fetch) return;
+      if (host) host.classList.remove('is-loading');
+      var v = [];
+      if (q && q.success && q.bars && q.bars.length) {
+        v = q.bars.map(function (b) { return Number(b && b.close); }).filter(function (x) { return isFinite(x); });
+      }
+      if (v.length > 2) {
+        FXM.cache[key] = { v: v, at: Date.now() };
+        fxPaintChart();
+      }
+    }, function () {
+      if (seq === FXM.fetch && host) host.classList.remove('is-loading');
+    });
+  }
+
+  function mktFxCloseModal() {
+    var m = $('mktFxModal');
+    if (!m) return;
+    try { if (window.lgClose) window.lgClose(m); else m.classList.add('hidden'); } catch (e) { m.classList.add('hidden'); }
+    m.setAttribute('aria-hidden', 'true');
+    FXM.fetch++;
+  }
+
+  function mktOpenFx(id) {
+    var m = $('mktFxModal');
+    if (!m) return;
+    var first = (window.zxFxRates && window.zxFxRates[0]) || null;
+    FXM.id = id || String((first && first.id) || 'usdkrw');
+    FXM.range = '1m';
+    FXM.fetch++;
+    var card = fxCardById(FXM.id);
+    fxPaintHeader(card);
+    fxPaintSeg();
+    m.setAttribute('aria-hidden', 'false');
+    try { if (window.lgOpen) window.lgOpen(m); else m.classList.remove('hidden'); } catch (e) { m.classList.remove('hidden'); }
+    /* 시트가 자리잡은 뒤에 재고 크기로 그린다 */
+    window.setTimeout(function () { fxPaint(); fxLoad(); }, 90);
+    window.setTimeout(function () {
+      try { if (m.classList.contains('is-open') || !m.classList.contains('hidden')) fxPaintChart(); } catch (e) {}
+    }, 340);
   }
 
   function mktBind() {
@@ -8654,6 +9106,38 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
           if (e.key === 'Escape' && hm.classList.contains('is-open')) { e.preventDefault(); mktHmCloseModal(); }
         }, true);
       }
+    }
+    /* 환율 그래프 시트 */
+    var fm = $('mktFxModal');
+    if (fm && !fm.__zxFxm) {
+      fm.__zxFxm = 1;
+      var fclose = $('mktFxClose');
+      if (fclose) fclose.addEventListener('click', function () { mktFxCloseModal(); });
+      fm.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-lg-close]')) mktFxCloseModal();
+      });
+      var fseg = $('fxMSeg');
+      if (fseg) {
+        fseg.addEventListener('click', function (e) {
+          var b = e.target && e.target.closest ? e.target.closest('[data-fxr]') : null;
+          if (!b) return;
+          var r = b.getAttribute('data-fxr');
+          if (!r || r === FXM.range) return;
+          FXM.range = r;
+          FXM.fetch++;
+          fxPaint();
+          fxLoad();
+        });
+      }
+      doc.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && fm.classList.contains('is-open')) { e.preventDefault(); mktFxCloseModal(); }
+      }, true);
+      window.addEventListener('resize', function () {
+        window.clearTimeout(FXM.rz);
+        FXM.rz = window.setTimeout(function () {
+          try { if (fm.classList.contains('is-open')) fxPaintChart(); } catch (e) {}
+        }, 180);
+      });
     }
     mktSetSeg(segSaved(), false);
     /* 시세는 15초마다 비동기로 들어오므로, 시장 탭이 보이는 동안 목록을 따라 갱신한다 */
@@ -8694,7 +9178,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   var NEWS_TTL = 15 * 60 * 1000;
   var ISSUE_TTL = 3 * 60 * 1000;
   var NEWS = { cat: 'markets', busy: false, at: 0, items: [], note: '', err: null };
-  var ISSUE = { busy: false, at: 0, items: [], lang: '' };
+  var ISSUE = { busy: false, at: 0, items: [], lang: '', gen: 0 };
 
   function sortNews(items) {
     return (items || []).slice().sort(function (a, b) { return (b.p || 0) - (a.p || 0); });
@@ -8877,12 +9361,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         if (++fails >= 2) { done = true; reject(new Error('feed')); }
       }
       /* 두 프록시를 동시에 던지고 먼저 성공한 쪽을 쓴다 (기아 대기 제거) */
-      jget(r2j, 9000).then(function (t) {
+      jget(r2j, 3800).then(function (t) {
         var items = [];
         try { items = fromRss2Json(t); } catch (e) {}
         if (items.length) ok(items, 'rss2json'); else fail();
       }, fail);
-      jget(ao, 9000).then(function (t) {
+      jget(ao, 3800).then(function (t) {
         var items = [];
         try { items = fromXml(t); } catch (e) {}
         if (items.length) ok(items, 'allorigins'); else fail();
@@ -8935,7 +9419,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
      2a. 번역 (무료 엔드포인트: Google → Lingva → MyMemory, localStorage 캐시)
      -------------------------------------------------------------------------- */
   var NEWS_TR_KEY = 'zx_ntr_v1';
-  var TR = { map: null, q: [], run: 0, max: 3, saveT: 0, inf: {} };
+  var TR = { map: null, q: [], run: 0, max: 6, saveT: 0, inf: {} };
 
   function trMapGet() {
     if (!TR.map) TR.map = lsJson(NEWS_TR_KEY, {});
@@ -8990,9 +9474,9 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (s) out.push(s);
     return out;
   }
-  function trGoogle(text, sl, tl) {
+  function trGoogle(text, sl, tl, ms) {
     var u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + sl + '&tl=' + tl + '&dt=t&q=' + encodeURIComponent(text);
-    return jget(u, 9000).then(function (t) {
+    return jget(u, ms || 9000).then(function (t) {
       if (!t) return '';
       var d = null;
       try { d = JSON.parse(t); } catch (e) { d = null; }
@@ -9002,16 +9486,16 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       return out.trim();
     }, function () { return ''; });
   }
-  function trLingva(text, sl, tl) {
+  function trLingva(text, sl, tl, ms) {
     var u = 'https://lingva.ml/api/v1/' + sl + '/' + tl + '/' + encodeURIComponent(text);
-    return jget(u, 8000).then(function (t) {
+    return jget(u, ms || 8000).then(function (t) {
       if (!t) return '';
       try { var o = JSON.parse(t); return o && o.translation ? String(o.translation).trim() : ''; } catch (e) { return ''; }
     }, function () { return ''; });
   }
-  function trMemory(text, sl, tl) {
+  function trMemory(text, sl, tl, ms) {
     var u = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + sl + '%7C' + tl;
-    return jget(u, 8000).then(function (t) {
+    return jget(u, ms || 8000).then(function (t) {
       if (!t) return '';
       try {
         var o = JSON.parse(t);
@@ -9022,8 +9506,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }, function () { return ''; });
   }
   function trChunkOne(p, sl, tl) {
-    return trGoogle(p, sl, tl).then(function (v) { return v || trLingva(p, sl, tl); })
-      .then(function (v) { return v || trMemory(p, sl, tl); })
+    return trGoogle(p, sl, tl, 4500).then(function (v) { return v || trLingva(p, sl, tl, 4500); })
+      .then(function (v) { return v || trMemory(p, sl, tl, 4500); })
       .then(function (v) { return v || p; });
   }
 
@@ -9060,24 +9544,114 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return p;
   }
 
-  /* 기사별 번역 상태 */
+  /* 여러 문장을 한 번의 요청(최대 8문장)으로 묶어 번역한다.
+     응답 줄 수가 맞지 않으면 그 묶음만 단건 병렬로 다시 시도한다. */
+  var TR_BATCH = 8, TR_BATCH_MS = 3500;
+  function trNeed(s) {
+    var t = fmtText(s);
+    if (!t) return false;
+    var hangul = /[가-힣]/.test(t);
+    return isEn() ? hangul : !hangul;
+  }
+  function trOne(text, sl, tl, ms) {
+    return trGoogle(text, sl, tl, ms).then(function (v) {
+      return v || trLingva(text, sl, tl, ms);
+    }).then(function (v) {
+      return v || trMemory(text, sl, tl, ms);
+    }).then(function (v) { return v || ''; }, function () { return ''; });
+  }
+  function translateBatch(lines) {
+    var src = (lines || []).map(function (x) { return fmtText(x); });
+    var out = new Array(src.length);
+    var tl = isEn() ? 'en' : 'ko';
+    var need = [];
+    src.forEach(function (s, i) {
+      if (!s) { out[i] = s; return; }
+      out[i] = s;
+      if (!trNeed(s)) return;
+      var dir = (/[가-힣]/.test(s) ? 'ko' : 'en') + '2' + tl;
+      var hit = trGet(dir, s);
+      if (hit) { out[i] = hit; return; }
+      need.push({ i: i, s: s, dir: dir });
+    });
+    if (!need.length) return Promise.resolve(out);
+    var groups = [];
+    for (var k = 0; k < need.length; k += TR_BATCH) groups.push(need.slice(k, k + TR_BATCH));
+    return Promise.all(groups.map(function (g) {
+      var allKo = g.every(function (x) { return /[가-힣]/.test(x.s); });
+      var allEn = g.every(function (x) { return !/[가-힣]/.test(x.s); });
+      var sl = allKo ? 'ko' : allEn ? 'en' : 'auto';
+      var joined = g.map(function (x) { return x.s.replace(/\s*\n\s*/g, ' '); }).join('\n');
+      return trOne(joined, sl, tl, TR_BATCH_MS).then(function (res) {
+        var parts = String(res || '').split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 0; });
+        if (parts.length === g.length) {
+          g.forEach(function (x, idx) {
+            var v = parts[idx];
+            if (!v) return;
+            trPut(x.dir, x.s, v);
+            out[x.i] = v;
+          });
+          return;
+        }
+        /* 구분이 어긋나면 이 묶음만 단건으로 다시 (동시 발사) */
+        return Promise.all(g.map(function (x) {
+          return trOne(x.s, /[가-힣]/.test(x.s) ? 'ko' : 'en', tl, TR_BATCH_MS).then(function (v) {
+            if (!v) return;
+            trPut(x.dir, x.s, v);
+            out[x.i] = v;
+          });
+        }));
+      }, function () { return null; });
+    })).then(function () { return out; }, function () { return out; });
+  }
+
+  /* 기사별 번역 상태 — 화면에 그려진 행들을 60ms 동안 모아 묶어서 한 번에 번역한다 */
   var NTR = {};
+  var NTB = { list: [], t: 0 };
   function ntrRec(it) {
     var lang = isEn() ? 'en' : 'ko';
     var r = NTR[it.l];
     if (!r || r.lang !== lang) { r = { lang: lang, tt: '', td: '', done: lang === 'en', busy: false }; NTR[it.l] = r; }
     if (r.done || r.busy) return r;
     r.busy = true;
-    var jobs = [translateText(it.t).then(function (v) { r.tt = v; })];
-    /* 실시간 이슈 행은 제목만 보이므로 요약 번역을 생략한다 (호출량 절약) */
-    if (it.d && !it.count) jobs.push(translateText(it.d.slice(0, 600)).then(function (v) { r.td = v; }));
-    Promise.all(jobs).then(function () {
-      r.busy = false; r.done = true;
-      if (r.lang !== (isEn() ? 'en' : 'ko')) return;
-      newsPaintTr(it);
-      try { if (READ.open && READ.item && READ.item.l === it.l) readerPaint(); } catch (e) {}
-    });
+    NTB.list.push(it);
+    if (!NTB.t) NTB.t = window.setTimeout(ntrFlush, 60);
     return r;
+  }
+  function ntrFlush() {
+    NTB.t = 0;
+    var jobs = NTB.list.slice();
+    NTB.list = [];
+    if (!jobs.length) return;
+    var lang = isEn() ? 'en' : 'ko';
+    var lines = [], map = [];
+    jobs.forEach(function (it) {
+      lines.push(it.t || '');
+      map.push({ it: it, k: 'tt' });
+      /* 실시간 이슈 행은 제목만 보이므로 요약 번역을 생략한다 (호출량 절약) */
+      if (it.d && !it.count) { lines.push(String(it.d).slice(0, 400)); map.push({ it: it, k: 'td' }); }
+    });
+    translateBatch(lines).then(function (out) {
+      map.forEach(function (m, i) {
+        var r = NTR[m.it.l];
+        if (!r || r.lang !== lang) return;
+        var v = out && out[i];
+        if (v) r[m.k] = v;
+      });
+      jobs.forEach(function (it) {
+        var r = NTR[it.l];
+        if (!r || r.lang !== lang) return;
+        r.busy = false; r.done = true;
+        newsPaintTr(it);
+        try { if (READ.open && READ.item && READ.item.l === it.l) readerPaint(); } catch (e) {}
+      });
+      if (NTB.list.length && !NTB.t) NTB.t = window.setTimeout(ntrFlush, 60);
+    }, function () {
+      jobs.forEach(function (it) {
+        var r = NTR[it.l];
+        if (r) { r.busy = false; r.done = true; }
+      });
+    });
   }
   function newsPaintTr(it) {
     var k = trKeyOf(it.l);
@@ -9156,7 +9730,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       var kr = Object.keys(krFeeds).length, gl = Object.keys(glFeeds).length;
       var cross = (kr > 0 && gl > 0) ? 80 : 0;
       out.push({
-        t: top.t, l: top.l, d: top.d, a: top.a, p: top.p, i: img || top.i,
+        t: top.t, l: top.l, d: top.d, a: top.a, p: top.p, i: top.i || img,
         src: top.src || top.a,
         tag: g.theme ? L(g.theme.ko, g.theme.en) : '',
         count: g.arts.length, kr: kr, gl: gl,
@@ -9223,6 +9797,21 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     });
   }
 
+  function issueCacheSet(lang, items, at) {
+    /* 이슈 캐시는 관련 기사(제목·요약)까지 남긴다 — 모달의 이슈 요약이 캐시에서도 동작한다 */
+    var slim = (items || []).slice(0, 10).map(function (x) {
+      return {
+        t: x.t, l: x.l, d: String(x.d || '').slice(0, 400), a: x.a, p: x.p, i: x.i,
+        src: x.src, tag: x.tag, count: x.count, kr: x.kr, gl: x.gl,
+        articles: (x.articles || []).slice(0, 6).map(function (y) {
+          return { t: y.t, l: y.l, d: String(y.d || '').slice(0, 320), a: y.a, p: y.p, i: y.i, src: y.src };
+        })
+      };
+    });
+    try { localStorage.setItem('zx_news_v1_issues_' + lang, JSON.stringify({ at: at, items: slim })); }
+    catch (e) { try { localStorage.removeItem('zx_news_v1_issues_' + lang); } catch (x) {} }
+  }
+
   function issueLoad(force) {
     if (ISSUE.busy) return;
     var lang = isEn() ? 'en' : 'ko';
@@ -9236,45 +9825,49 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }
     ISSUE.busy = true;
     ISSUE.lang = lang;
+    ISSUE.gen = (ISSUE.gen || 0) + 1;
+    var gen = ISSUE.gen;
     var srcs = ISSUE_SOURCES.slice();
-    var run = (typeof window.mapPool === 'function')
-      ? window.mapPool(srcs, 3, function (src) {
-        return fetchFeed(src.url).then(function (r) {
-          return (r.items || []).map(function (x) { x.src = src.name; x.feed = src.id; x.region = src.region; return x; });
-        }, function () { return []; });
-      })
-      : Promise.all(srcs.map(function (src) {
-        return fetchFeed(src.url).then(function (r) {
-          return (r.items || []).map(function (x) { x.src = src.name; x.feed = src.id; x.region = src.region; return x; });
-        }, function () { return []; });
-      }));
-    Promise.resolve(run).then(function (res) {
-      var all = [];
-      (res || []).forEach(function (list) { if (list && list.length) all = all.concat(list); });
+    var total = srcs.length, done = 0, got = 0, all = [];
+
+    function merge() {
+      if (gen !== ISSUE.gen) return;
+      var pool = all.slice();
       if (NEWS.items && NEWS.items.length) {
-        all = all.concat(NEWS.items.slice(0, 8).map(function (x) {
+        pool = pool.concat(NEWS.items.slice(0, 8).map(function (x) {
           return { t: x.t, l: x.l, d: x.d, a: x.a, p: x.p, i: x.i, src: 'Bloomberg', feed: 'bloomberg', region: 'gl' };
         }));
       }
-      ISSUE.busy = false;
-      ISSUE.items = buildIssues(all).slice(0, 10);
+      var items = buildIssues(pool).slice(0, 10);
+      if (!items.length) return;
+      ISSUE.items = items;
       ISSUE.at = Date.now();
-      if (ISSUE.items.length) {
-        var slim = ISSUE.items.slice(0, 10).map(function (x) {
-          return {
-            t: x.t, l: x.l, d: '', a: x.a, p: x.p, i: x.i, src: x.src, tag: x.tag,
-            count: x.count, kr: x.kr, gl: x.gl,
-            articles: (x.articles || []).slice(0, 6).map(function (y) {
-              return { t: y.t, l: y.l, a: y.a, p: y.p, i: y.i, src: y.src };
-            })
-          };
-        });
-        newsCacheSet('issues_' + lang, slim, ISSUE.at, '');
-      }
       issueRender();
-    }, function () {
+    }
+    function finish() {
+      if (gen !== ISSUE.gen) return;
       ISSUE.busy = false;
+      merge();
+      if (ISSUE.items.length) issueCacheSet(lang, ISSUE.items, ISSUE.at);
       issueRender();
+    }
+
+    /* 8개 피드를 동시에 던지고, 다 모을 때까지 기다리지 않고
+       먼저 도산 소스부터 바로 반영한다 (1·2번째, 이후 3개마다) */
+    srcs.forEach(function (src) {
+      fetchFeed(src.url).then(function (r) {
+        return (r.items || []).map(function (x) { x.src = src.name; x.feed = src.id; x.region = src.region; return x; });
+      }, function () { return []; }).then(function (list) {
+        if (gen !== ISSUE.gen) return;
+        if (list && list.length) { all = all.concat(list); got++; }
+        done++;
+        if (got && (done === total || got === 1 || got === 2 || done % 3 === 0)) merge();
+        if (done === total) finish();
+      }, function () {
+        if (gen !== ISSUE.gen) return;
+        done++;
+        if (done === total) finish();
+      });
     });
   }
 
@@ -9577,7 +10170,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   /* --------------------------------------------------------------------------
      2d. 앱 안 기사 읽기 시트 (이미지 · 본문 · 번역 · 원문 열기)
      -------------------------------------------------------------------------- */
-  var READ = { open: false, item: null, seq: 0, img: '', paras: [], srcParas: [], note: '', noteKey: '', loaded: false };
+  var READ = { open: false, item: null, seq: 0, img: '', paras: [], srcParas: [], note: '', noteKey: '', loaded: false, loading: false };
 
   function readerPart() {
     return {
@@ -9585,6 +10178,141 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       title: $('nwsReadTitle'), meta: $('nwsReadMeta'), text: $('nwsReadText'),
       note: $('nwsReadNote'), src: $('nwsReadSrc'), kick: $('nwsReadKick')
     };
+  }
+
+  /* --------------------------------------------------------------------------
+     2d-1. 이슈 요약 — 관련 기사 제목·요약에서 중복을 걷어내고 2~3줄로 정리
+            (선택 언어로 번역해 맨 위 「이슈 요약」 박스에 보여 준다)
+     -------------------------------------------------------------------------- */
+  var SUMC = {};
+  var SUM_STOP = /^(그|이|저|것|수|등|및|또|그러나|하지만|그리고|and|the|for|with|that|this|from|will|would|has|have|are|was|were|its|their|about|after|over|into|says|said|also|more|than|they|you|our|his|her|not|but)$/i;
+
+  function sumClean(s) {
+    return fmtText(String(s || ''))
+      .replace(/^(AP|Reuters|Bloomberg|CNBC|Yonhap|연합뉴스|한국경제|Yahoo\s*Finance|MarketWatch)\s*[-–—:|]\s*/i, '')
+      .replace(/^[A-Z][A-Za-z .,\d]{0,28}\((Reuters|AP|Bloomberg)\)\s*[-–—]?\s*/i, '')
+      .replace(/^\([^)]{1,24}\)\s*/, '')
+      .replace(/^[^=]{0,22}기자\s*=\s*/, '')
+      .replace(/\s*[|·]\s*(Bloomberg|Reuters|CNBC|AP)\s*$/i, '')
+      .replace(/\s+[-–—]\s+[^-–—|]{2,28}$/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function sumSplit(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim(), out = [], start = 0, i;
+    for (i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if ((c === '.' || c === '!' || c === '?' || c === '。') && (i + 1 >= s.length || /[\s"'”’)]/.test(s.charAt(i + 1)))) {
+        var seg = s.slice(start, i + 1).trim();
+        if (seg) out.push(seg);
+        start = i + 1;
+      }
+    }
+    var tail = s.slice(start).trim();
+    if (tail) out.push(tail);
+    return out;
+  }
+  function sumTokens(s) {
+    return String(s || '').toLowerCase().split(/[^0-9a-z가-힣]+/).filter(function (w) {
+      return w.length >= 2 && !SUM_STOP.test(w);
+    });
+  }
+  function sumKey(s) {
+    return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, '').slice(0, 48);
+  }
+  function issueSummary(it) {
+    var arts = (it && it.articles) || [];
+    var list = [];
+    if (it && it.t) list.push({ t: it.t, d: it.d || '', p: it.p || 0 });
+    arts.forEach(function (a) { if (a && a.t) list.push({ t: a.t, d: a.d || '', p: a.p || 0 }); });
+    var freq = {};
+    list.forEach(function (a) {
+      sumTokens(a.t + ' ' + a.d).forEach(function (w) { freq[w] = (freq[w] || 0) + 1; });
+    });
+    var topic = sumTokens(String((it && it.t) || ''));
+    var sents = [];
+    list.forEach(function (a, ai) {
+      var desc = String(a.d || '');
+      if (!desc || sumKey(desc) === sumKey(a.t)) desc = '';
+      sumSplit(desc).forEach(function (s) {
+        s = sumClean(s);
+        if (s.length < 30 || s.length > 220) return;
+        if (/https?:\/\/|구독|뉴스레터|무단|저작권|all rights reserved|sign up|subscribe|cookie/i.test(s)) return;
+        var toks = sumTokens(s), sc = 0, hit = 0;
+        toks.forEach(function (w) {
+          if (freq[w] > 1) sc += Math.min(4, freq[w]);
+          if (topic.indexOf(w) > -1) hit++;
+        });
+        sc = sc / Math.sqrt(Math.max(8, toks.length)) + hit * 1.5
+          + (ai < 2 ? 1.8 : ai < 4 ? 0.9 : 0) + Math.min(1.2, s.length / 160);
+        sents.push({ s: s, sc: sc });
+      });
+    });
+    sents.sort(function (a, b) { return b.sc - a.sc; });
+    var out = [], keys = [];
+    sents.forEach(function (x) {
+      if (out.length >= 3) return;
+      var k = sumKey(x.s);
+      if (k.length < 14) return;
+      for (var i = 0; i < keys.length; i++) {
+        if (keys[i] === k || keys[i].indexOf(k.slice(0, 22)) === 0 || k.indexOf(keys[i].slice(0, 22)) === 0) return;
+      }
+      keys.push(k);
+      out.push(x.s.charAt(0).toUpperCase() + x.s.slice(1));
+    });
+    if (!out.length) {
+      /* 요약문이 없으면(제목만 오는 피드) 제목에서 핵심 2~3줄 */
+      var seen = {};
+      list.forEach(function (a) {
+        if (out.length >= 3) return;
+        var t = sumClean(a.t);
+        var k = sumKey(t);
+        if (k.length < 6 || seen[k]) return;
+        seen[k] = 1;
+        out.push(t);
+      });
+    }
+    return out.slice(0, 3);
+  }
+
+  function sumPaint(it) {
+    var box = $('nwsReadSum'), host = $('nwsReadSumList'), nEl = $('nwsReadSumN');
+    if (!box || !host) return;
+    var isIssue = !!(it && it.articles && it.articles.length);
+    if (!isIssue) { box.hidden = true; host.textContent = ''; return; }
+    var lang = isEn() ? 'en' : 'ko';
+    var c = SUMC[it.l];
+    if (!c || c.lang !== lang) {
+      var lines = issueSummary(it);
+      c = { lang: lang, lines: lines.slice(), busy: lines.length > 0, key: it.l };
+      SUMC[it.l] = c;
+      if (lines.length) {
+        translateBatch(lines).then(function (out) {
+          c.busy = false;
+          var tr = [];
+          for (var i = 0; i < lines.length; i++) tr.push((out && out[i]) || lines[i]);
+          c.lines = tr;
+          if (READ.item && READ.item.l === it.l) sumRender(it, c);
+        }, function () { c.busy = false; });
+      }
+    }
+    sumRender(it, c);
+  }
+  function sumRender(it, c) {
+    var box = $('nwsReadSum'), host = $('nwsReadSumList'), nEl = $('nwsReadSumN');
+    if (!box || !host) return;
+    var lines = (c && c.lines) || [];
+    if (!lines.length) { box.hidden = true; host.textContent = ''; return; }
+    host.textContent = '';
+    lines.forEach(function (x) { if (fmtText(x)) host.appendChild(el('li', null, x)); });
+    if (!host.children.length) { box.hidden = true; return; }
+    if (nEl) {
+      var cnt = it.count || ((it.articles || []).length + 1);
+      nEl.textContent = (c && c.busy)
+        ? L('번역 중…', 'translating…')
+        : L('관련 기사 ' + cnt + '건 종합', cnt + ' stories');
+    }
+    box.hidden = false;
   }
 
   function readerPaint() {
@@ -9620,12 +10348,17 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       p.text.textContent = '';
       var paras = (READ.paras && READ.paras.length) ? READ.paras : (td ? [td] : []);
       paras.forEach(function (x) { p.text.appendChild(el('p', 'nws-read-p', x)); });
-      if (!READ.loaded) p.text.appendChild(el('span', 'nws-read-skel'));
+      /* 본문을 아직 불러오는 동안, 보여 줄 글이 하나도 없을 때만 자리(스켈레톤)를 남긴다.
+         글이 있거나 다 불러온 뒤에는 빈 회색 상자를 남기지 않는다. */
+      var waiting = !READ.loaded && READ.loading && !paras.length;
+      if (waiting) p.text.appendChild(el('span', 'nws-read-skel'));
+      p.text.hidden = !paras.length && !waiting;
     }
     if (p.note) {
       p.note.textContent = READ.note || '';
       p.note.hidden = !READ.note;
     }
+    try { sumPaint(it); } catch (e) {}
     var rel = $('nwsReadRelated');
     if (rel) {
       rel.textContent = '';
@@ -9655,6 +10388,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (!it || !safeUrl(it.l)) return;
     var p = readerPart();
     if (!p.m) return;
+    window.__zxLastRead = it;
     READ.item = it;
     READ.seq++;
     READ.img = '';
@@ -9663,6 +10397,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     READ.note = '';
     READ.noteKey = '';
     READ.loaded = false;
+    READ.loading = true;
     READ.open = true;
     p.m.setAttribute('aria-hidden', 'false');
     readerPaint();
@@ -9686,7 +10421,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
 
   function readerText(url) {
     if (!url) return Promise.resolve(null);
-    return jget('https://r.jina.ai/' + url, 16000).then(function (t) {
+    return jget('https://r.jina.ai/' + url, 9000).then(function (t) {
       if (!t || t.length < 120) return null;
       var img = '';
       var mi = /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/.exec(t) || /(https:\/\/assets\.bwbx\.io\/[^\s)\]]+)/.exec(t);
@@ -9720,7 +10455,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function readerMeta(url) {
     if (!url) return Promise.resolve(null);
     var u = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
-    return jget(u, 9000).then(function (html) {
+    return jget(u, 5000).then(function (html) {
       if (!html) return null;
       var d = new DOMParser().parseFromString(html, 'text/html');
       function meta(sel) {
@@ -9737,7 +10472,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       return { img: img, desc: desc, paras: ps.slice(0, 10) };
     }, function () { return null; }).then(function (r) {
       if (r) return r;
-      return jget('https://api.microlink.io/?url=' + encodeURIComponent(url), 12000).then(function (t) {
+      return jget('https://api.microlink.io/?url=' + encodeURIComponent(url), 6000).then(function (t) {
         var o = null;
         try { o = JSON.parse(t); } catch (e) { o = null; }
         var d = o && o.status === 'success' ? o.data : null;
@@ -9755,6 +10490,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       READ.paras = paras;
       READ.note = keepNote ? READ.note : '';
       READ.loaded = true;
+      READ.loading = false;
       readerPaint();
       return;
     }
@@ -9763,6 +10499,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       for (var i = 0; i < paras.length; i++) out.push(i < tr.length && tr[i] ? tr[i] : paras[i]);
       READ.paras = out;
       READ.loaded = true;
+      READ.loading = false;
       if (noteKey) {
         var it0 = READ.item || {};
         var pay = /bloomberg/i.test(String(it0.src || '') + ' ' + String(it0.feed || '') + ' ' + String(it0.l || ''));
@@ -9777,9 +10514,15 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function loadReaderBody(it, seq) {
     var url = String(it.l || '');
     function alive() { return READ.seq === seq && READ.item && READ.item.l === it.l; }
+    /* 본문을 너무 오래 기다리지 않는다 — 남은 자리(회색 상자)를 남기지 않는다 */
+    var guard = window.setTimeout(function () {
+      if (!alive() || READ.loaded) return;
+      readerFallback(it, L('본문을 바로 가져오지 못했습니다. 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the text in time — open the original for the full story.'));
+    }, 11000);
     var tP = readerText(url);
     var mP = readerMeta(url);
     Promise.all([tP, mP]).then(function (res) {
+      window.clearTimeout(guard);
       if (!alive()) return;
       var txt = res[0], meta = res[1];
       var paras = [];
@@ -9789,9 +10532,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       else if (it.d) paras = [it.d];
       if (!paras.length) {
         READ.paras = [];
-        READ.loaded = true;
-        READ.note = L('본문을 가져오지 못해 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the article text — open the original for the full story.');
-        readerPaint();
+        readerFallback(it, L('본문을 가져오지 못해 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the article text — open the original for the full story.'));
         return;
       }
       if (!READ.img) READ.img = (txt && txt.img) || (meta && meta.img) || it.i || '';
@@ -9802,7 +10543,27 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       /* 공개 요약까지만 가져온 경우(블룸버그 페이월/봇 차단) 안내를 붙인다 */
       var limited = paras.length < 3;
       readerTranslate(paras, limited ? 'limited' : '');
+    }, function () {
+      window.clearTimeout(guard);
+      if (!alive()) return;
+      readerFallback(it, L('본문을 가져오지 못해 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the article text — open the original for the full story.'));
     });
+  }
+
+  /* 본문을 못 가져왔을 때: 공개된 요약(it.d)이라도 번역해 채우고, 없으면 글 영역을 숨긴다 */
+  function readerFallback(it, note) {
+    var fb = (READ.paras && READ.paras.length) ? READ.paras
+      : (fmtText(it && it.d) ? [fmtText(it.d)] : []);
+    READ.loaded = true;
+    READ.loading = false;
+    READ.note = note;
+    if (fb.length) {
+      READ.paras = fb;
+      readerTranslate(fb, '', true);
+      sumRender(it, SUMC[it.l]);
+      return;
+    }
+    readerPaint();
   }
 
   /* ==========================================================================
@@ -10152,6 +10913,14 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     notifBoot();
     try { notifPaint(); window.zxNotifPaintRow(); } catch (e) {}
     backBind();
+    /* 부팅이 안정된 뒤 백그라운드 프리페치 — 「뉴스」를 누르는 순간 이미 채워져 있다 */
+    var warm = function () {
+      try { if (!NEWS.items.length) newsLoad(NEWS.cat, false); } catch (e) {}
+      try { issueLoad(false); } catch (e) {}
+    };
+    if (window.requestIdleCallback) {
+      try { window.requestIdleCallback(warm, { timeout: 2600 }); } catch (e) { window.setTimeout(warm, 1800); }
+    } else window.setTimeout(warm, 1800);
     /* 설정 시트가 열릴 때마다 알림 상태·문구를 현재 권한에 맞춘다 */
     var sm = $('settingsModal');
     if (sm && !sm.__zxN && window.MutationObserver) {
@@ -10173,6 +10942,10 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   window.zxNewsShow = newsShow;
   window.zxMarketShow = function () { mktBind(); mktRender(); };
   window.zxNewsRefresh = function () { newsLoad(NEWS.cat, true); };
+  /* 검증·다른 모듈에서 쓰는 이름 */
+  window.zxOpenFx = mktOpenFx;
+  window.zxOpenIssue = openReader;
+  window.zxIssueSummary = issueSummary;
 })();
 
 </script>
