@@ -9088,7 +9088,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     Array.prototype.forEach.call(nodes, function (a) {
       var t = a.querySelector('.nws-ttl, .nws-rank-t');
       var s = a.querySelector('.nws-sum');
-      if (t && r.tt) t.textContent = r.tt;
+      if (t && r.tt) t.textContent = cleanTitle(r.tt);
       if (s && r.td) s.textContent = r.td;
     });
   }
@@ -9592,7 +9592,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (!it || !p.m) return;
     var lang = isEn() ? 'en' : 'ko';
     var r = NTR[it.l];
-    var tt = (r && r.lang === lang && r.tt) || it.t;
+    var tt = cleanTitle((r && r.lang === lang && r.tt) || it.t);
     var td = (r && r.lang === lang && r.td) || it.d;
     if (p.title) p.title.textContent = tt;
     if (p.kick) p.kick.textContent = it.src || (it.feed === 'bloomberg' || !it.feed ? 'Bloomberg' : (it.a || 'Google News'));
