@@ -9263,6 +9263,35 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return u;
   }
 
+  /* 기사 사진으로 쓸 수 없는 주소를 가린다.
+     구글 뉴스(rss/articles) 링크는 og:image·microlink·cardyb가 모두 '구글 뉴스 기본 이미지'를
+     돌려주기 때문에, 사진이 없는 기사에 그 로고가 대표 사진처럼 떴다. */
+  var ZX_JUNK_IMG_KEY = 'J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc';
+  var ZX_JUNK_IMG_RE = /(?:^|[/=_.~-])(?:favicon|apple-touch-icon|touch-icon|sprite|spacer|blank|transparent|pixel|1x1|placeholder|default[-_]?(?:image|img|thumb|photo)|no[-_]?image|noimage|brand[-_]?logo|site[-_]?logo|logo[-_]?(?:default|square|small))(?:[/=_.~-]|$)/i;
+  function isJunkNewsImg(u) {
+    u = String(u || '').trim();
+    if (!u) return true;
+    /* 카디브 이미지 프록시는 원래 주소를 풀어서 본다 */
+    var px = /^https?:\/\/cardyb\.bsky\.app\/v1\/image\?url=([^&]+)/i.exec(u);
+    if (px) { try { u = decodeURIComponent(px[1]); } catch (e) { return true; } }
+    if (!/^https?:\/\//i.test(u)) return true;
+    if (u.indexOf(ZX_JUNK_IMG_KEY) > -1) return true;
+    var host = '', path = '';
+    try {
+      var o = new URL(u);
+      host = String(o.hostname || '').toLowerCase();
+      /* 구글 이미지 주소의 크기 지정자(=s0-w300-rw 등)는 확장자·경로 판정에서 뺀다 */
+      path = String(o.pathname || '') + String(o.search || '');
+    } catch (e) { return true; }
+    var p0 = path.split('?')[0];
+    if (/(^|\.)(news\.google\.com|gstatic\.com)$/.test(host)) return true;
+    if (/(^|\.)googleusercontent\.com$/.test(host) && /(logo|googlenews|news-?default|\/a\/)/i.test(p0)) return true;
+    if (/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host) && /(logo|branding|favicon|images\/)/i.test(p0)) return true;
+    if (/\.(svg|ico)(\?|$)/i.test(path)) return true;
+    if (ZX_JUNK_IMG_RE.test(p0)) return true;
+    return false;
+  }
+
   /* RSS 항목에서 대표 이미지 뽑기: media:content · media:thumbnail · enclosure · 본문 <img> */
   function pickImage(it) {
     var out = '';
@@ -9273,6 +9302,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       if (/\.gif($|\?)/i.test(u)) return;
       u = safeUrl(u);
       if (!u) return;
+      if (isJunkNewsImg(u)) return;
       out = u;
     }
     if (!it) return '';
@@ -10012,7 +10042,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       var imp = typeof it.imp === 'number' ? it.imp : impScore(it);
       if (imp <= IMP_FLOOR) return;              /* 잡뉴스는 이슈 집계 전에 뺀다 */
       arts.push({
-        t: it.t, l: it.l, d: it.d || '', a: it.a || '', p: it.p || 0, i: it.i || '',
+        t: it.t, l: it.l, d: it.d || '', a: it.a || '', p: it.p || 0,
+        i: (it.i && !isJunkNewsImg(it.i)) ? it.i : '',
         src: pub || it.src || '', feed: it.feed || '', region: it.region || 'gl',
         theme: themeOf(it), imp: imp
       });
@@ -10032,7 +10063,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       var topImp = 0;
       for (var q = 0; q < g.arts.length; q++) if ((g.arts[q].imp || 0) > topImp) topImp = g.arts[q].imp;
       var img = '';
-      for (var i = 0; i < g.arts.length; i++) { if (g.arts[i].i) { img = g.arts[i].i; break; } }
+      for (var i = 0; i < g.arts.length; i++) { if (g.arts[i].i && !isJunkNewsImg(g.arts[i].i)) { img = g.arts[i].i; break; } }
       var newest = top.p || 0;
       var recency = newest ? Math.max(0, 1 - (now - newest) / (36 * 3600 * 1000)) : 0;
       /* 어느 소스에서 확인됐는지: 같은 매체 중복은 한 번만 센다 */
@@ -10044,7 +10075,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       var kr = Object.keys(krFeeds).length, gl = Object.keys(glFeeds).length;
       var cross = (kr > 0 && gl > 0) ? 55 : 0;
       out.push({
-        t: top.t, l: top.l, d: top.d, a: top.a, p: top.p, i: top.i || img,
+        t: top.t, l: top.l, d: top.d, a: top.a, p: top.p,
+        i: (top.i && !isJunkNewsImg(top.i)) ? top.i : img,
         src: top.src || top.a,
         tag: g.theme ? L(g.theme.ko, g.theme.en) : '',
         count: g.arts.length, kr: kr, gl: gl, imp: topImp,
@@ -10093,7 +10125,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     ISSUE.items.slice(0, 10).forEach(function (it, i) {
       var href = safeUrl(it.l);
       if (!href) return;
-      if (it.i) it.i = safeUrl(it.i);
+      if (it.i) it.i = isJunkNewsImg(it.i) ? '' : safeUrl(it.i);
       var a = doc.createElement('a');
       a.className = 'nws-rank' + (i < 3 ? ' nws-top nws-top' + (i + 1) : '');
       a.href = href;
@@ -10123,6 +10155,14 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       var r = ntrRec(it);
       if (r.done) window.setTimeout(function () { newsPaintTr(it); }, 0);
     });
+    /* 상세를 누르기 전에 요약 번역을 미리 걸어 둔다 (제목 번역을 방해하지 않게 잠깐 뒤에) */
+    if (!ISSUE.sumT) {
+      ISSUE.sumT = window.setTimeout(function () {
+        ISSUE.sumT = 0;
+        if (READ.open) return;
+        ISSUE.items.slice(0, 6).forEach(function (x) { try { sumEnsure(x); } catch (e) {} });
+      }, 900);
+    }
   }
 
   function issueCacheSet(lang, items, at) {
@@ -10220,10 +10260,18 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     }, 900);
   }
   function imgGet(link) {
-    var e = imgMapGet()[link];
-    return e && e.u && (!e.at || Date.now() - e.at < 24 * 3600 * 1000) ? e.u : '';
+    var m = imgMapGet(), e = m[link];
+    if (!e || !e.u) return '';
+    /* 예전에 저장된 구글 로고·아이콘 주소는 버린다 (캐시가 남아 있어도 바로 사라지게) */
+    if (isJunkNewsImg(e.u)) { try { delete m[link]; imgSaveSoon(); } catch (x) {} return ''; }
+    return (!e.at || Date.now() - e.at < 24 * 3600 * 1000) ? e.u : '';
   }
-  function imgPut(link, url) { url = safeUrl(url); if (!link || !url) return; imgMapGet()[link] = { u: url, at: Date.now() }; imgSaveSoon(); }
+  function imgPut(link, url) {
+    url = safeUrl(url);
+    if (!link || !url || isJunkNewsImg(url)) return;
+    imgMapGet()[link] = { u: url, at: Date.now() };
+    imgSaveSoon();
+  }
   function imgJson(url, ms) {
     return new Promise(function (resolve) {
       var done = false;
@@ -10254,7 +10302,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         var o = null;
         try { o = JSON.parse(t || 'null'); } catch (e) { o = null; }
         var u = o && !o.error && o.image ? o.image : '';
-        if (u) { imgPut(link, u); return u; }
+        if (u && !isJunkNewsImg(u)) { imgPut(link, u); return u; }
         return '';
       }, function () { return ''; });
     }
@@ -10264,14 +10312,14 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         var o = null;
         try { o = JSON.parse(t || 'null'); } catch (e) { o = null; }
         var u = o && o.status === 'success' && o.data && o.data.image ? o.data.image.url : '';
-        if (u) { imgPut(link, u); return u; }
+        if (u && !isJunkNewsImg(u)) { imgPut(link, u); return u; }
         return '';
       }, function () { return ''; });
     }
     function fromJina() {
       return jget('https://r.jina.ai/' + link, 12000).then(function (t) {
         var m = /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/.exec(t || '') || /(https:\/\/assets\.bwbx\.io\/[^\s)\]]+)/.exec(t || '');
-        if (!m) return '';
+        if (!m || isJunkNewsImg(m[1])) return '';
         imgPut(link, m[1]);
         return m[1];
       }, function () { return ''; });
@@ -10291,6 +10339,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
   function addThumb(a, url) {
     url = safeUrl(url);
+    if (isJunkNewsImg(url)) return;
     if (!a || !url || a.querySelector('.nws-thumb')) return;
     var th = el('span', 'nws-thumb');
     var im = doc.createElement('img');
@@ -10375,7 +10424,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       it.src = it.src || 'Bloomberg';
       var href = safeUrl(it.l);
       if (!href) return;
-      if (it.i) it.i = safeUrl(it.i);
+      if (it.i) it.i = isJunkNewsImg(it.i) ? '' : safeUrl(it.i);
       var a = doc.createElement('a');
       a.className = 'nws-item';
       a.href = href;
@@ -10609,27 +10658,52 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
 
   function sumPaint(it) {
-    var box = $('nwsReadSum'), host = $('nwsReadSumList'), nEl = $('nwsReadSumN');
+    var box = $('nwsReadSum'), host = $('nwsReadSumList');
     if (!box || !host) return;
     var isIssue = !!(it && it.articles && it.articles.length);
     if (!isIssue) { box.hidden = true; host.textContent = ''; return; }
+    sumRender(it, sumEnsure(it));
+  }
+  /* 요약 번역은 목록을 그릴 때 미리 만들어 둔다 — 상세를 누르면 바로 선택 언어 요약이 뜬다 */
+  var SUM_Q = { run: 0, list: [] };
+  function sumPump() {
+    while (SUM_Q.run < 2 && SUM_Q.list.length) {
+      (function (job) {
+        SUM_Q.run++;
+        job().then(function () { SUM_Q.run--; sumPump(); }, function () { SUM_Q.run--; sumPump(); });
+      })(SUM_Q.list.shift());
+    }
+  }
+  function sumEnsure(it) {
+    if (!it || !it.l) return null;
+    if (!(it.articles && it.articles.length)) return null;
     var lang = isEn() ? 'en' : 'ko';
     var c = SUMC[it.l];
-    if (!c || c.lang !== lang) {
-      var lines = issueSummary(it);
-      c = { lang: lang, lines: lines.slice(), busy: lines.length > 0, key: it.l };
-      SUMC[it.l] = c;
-      if (lines.length) {
-        translateBatch(lines).then(function (out) {
-          c.busy = false;
+    if (c && c.lang === lang) return c;          /* 이미 있거나 지금 번역 중 */
+    var lines = issueSummary(it);
+    c = { lang: lang, lines: lines.slice(), busy: false, key: it.l };
+    SUMC[it.l] = c;
+    if (!lines.length) return c;
+    var need = false;
+    for (var i = 0; i < lines.length; i++) { if (trNeed(lines[i])) { need = true; break; } }
+    if (!need) return c;
+    c.busy = true;
+    SUM_Q.list.push(function () {
+      return translateBatch(lines).then(function (out) {
+        if (SUMC[it.l] === c) {
           var tr = [];
           for (var i = 0; i < lines.length; i++) tr.push((out && out[i]) || lines[i]);
           c.lines = tr;
-          if (READ.item && READ.item.l === it.l) sumRender(it, c);
-        }, function () { c.busy = false; });
-      }
-    }
-    sumRender(it, c);
+        }
+        c.busy = false;
+        if (READ.open && READ.item && READ.item.l === it.l) sumRender(it, c);
+      }, function () {
+        c.busy = false;
+        if (READ.open && READ.item && READ.item.l === it.l) sumRender(it, c);
+      });
+    });
+    sumPump();
+    return c;
   }
   function sumRender(it, c) {
     var box = $('nwsReadSum'), host = $('nwsReadSumList'), nEl = $('nwsReadSumN');
@@ -10666,7 +10740,13 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       p.meta.textContent = bits.join(' · ');
     }
     var img = safeUrl(READ.img || it.i);
+    if (img && isJunkNewsImg(img)) img = '';
     if (p.hero) {
+      /* 사진 주소가 깨졌으면 빈 상자·엑스박스를 남기지 않고 사진 영역을 숨긴다 */
+      if (p.img && !p.img.__zxErr) {
+        p.img.__zxErr = 1;
+        p.img.addEventListener('error', function () { if (p.hero) p.hero.hidden = true; });
+      }
       if (img && p.img) { p.img.src = img; p.img.alt = ''; p.hero.hidden = false; }
       else { p.hero.hidden = true; try { p.img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; } catch (e) {} }
     }
@@ -10754,11 +10834,11 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
 
   function readerText(url) {
     if (!url) return Promise.resolve(null);
-    return jget('https://r.jina.ai/' + url, 9000).then(function (t) {
+    return jget('https://r.jina.ai/' + url, 5500).then(function (t) {
       if (!t || t.length < 120) return null;
       var img = '';
       var mi = /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/.exec(t) || /(https:\/\/assets\.bwbx\.io\/[^\s)\]]+)/.exec(t);
-      if (mi) img = mi[1];
+      if (mi) { img = mi[1]; if (isJunkNewsImg(img)) img = ''; }
       var out = [];
       String(t).replace(/\r/g, '').split('\n').forEach(function (ln) {
         var s = String(ln).trim();
@@ -10788,7 +10868,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function readerMeta(url) {
     if (!url) return Promise.resolve(null);
     var u = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
-    return jget(u, 5000).then(function (html) {
+    return jget(u, 4000).then(function (html) {
       if (!html) return null;
       var d = new DOMParser().parseFromString(html, 'text/html');
       function meta(sel) {
@@ -10796,6 +10876,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         return n && n.getAttribute('content') ? n.getAttribute('content').trim() : '';
       }
       var img = meta('meta[property="og:image"]') || meta('meta[name="twitter:image"]');
+      if (isJunkNewsImg(img)) img = '';
       var desc = meta('meta[property="og:description"]') || meta('meta[name="description"]');
       var ps = [];
       Array.prototype.forEach.call(d.querySelectorAll('article p, [data-component="text-block"] p, .body-copy p'), function (n) {
@@ -10805,18 +10886,22 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       return { img: img, desc: desc, paras: ps.slice(0, 10) };
     }, function () { return null; }).then(function (r) {
       if (r) return r;
-      return jget('https://api.microlink.io/?url=' + encodeURIComponent(url), 6000).then(function (t) {
+      return jget('https://api.microlink.io/?url=' + encodeURIComponent(url), 4500).then(function (t) {
         var o = null;
         try { o = JSON.parse(t); } catch (e) { o = null; }
         var d = o && o.status === 'success' ? o.data : null;
         if (!d) return null;
-        return { img: (d.image && d.image.url) || '', desc: d.description || '', paras: [] };
+        var mimg = (d.image && d.image.url) || '';
+        if (isJunkNewsImg(mimg)) mimg = '';
+        return { img: mimg, desc: d.description || '', paras: [] };
       }, function () { return null; });
     });
   }
 
   function readerTranslate(paras, noteKey, keepNote) {
     var lang = isEn() ? 'en' : 'ko';
+    var seq = READ.seq;
+    function stale() { return READ.seq !== seq || !READ.open; }
     READ.srcParas = paras.slice();
     READ.noteKey = noteKey || '';
     if (lang === 'en') {
@@ -10827,9 +10912,10 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       readerPaint();
       return;
     }
-    Promise.all(paras.slice(0, 6).map(function (x) { return translateText(x); })).then(function (tr) {
+    function apply(tr) {
+      if (stale()) return;                    /* 다른 기사를 열었으면 덮어쓰지 않는다 */
       var out = [];
-      for (var i = 0; i < paras.length; i++) out.push(i < tr.length && tr[i] ? tr[i] : paras[i]);
+      for (var i = 0; i < paras.length; i++) out.push(tr && i < tr.length && tr[i] ? tr[i] : paras[i]);
       READ.paras = out;
       READ.loaded = true;
       READ.loading = false;
@@ -10839,48 +10925,73 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         READ.note = pay
           ? L('블룸버그 유료/구독 기사여서 공개된 요약까지 표시합니다.', 'Bloomberg subscriber-only article — showing the public summary.')
           : L('전체 본문을 가져오지 못해 공개된 요약까지 표시합니다.', 'Could not load the full text — showing the public summary.');
-      } else READ.note = '';
+      } else if (!keepNote) READ.note = '';
       readerPaint();
-    });
+    }
+    /* 문단은 6개까지 한 번의 요청으로 묶어 번역한다 (예전엔 6번 따로 쐈다) */
+    translateBatch(paras.slice(0, 6)).then(apply, function () { apply(null); });
   }
 
   function loadReaderBody(it, seq) {
     var url = String(it.l || '');
-    function alive() { return READ.seq === seq && READ.item && READ.item.l === it.l; }
-    /* 본문을 너무 오래 기다리지 않는다 — 남은 자리(회색 상자)를 남기지 않는다 */
+    function alive() { return READ.seq === seq && READ.open && READ.item && READ.item.l === it.l; }
+    var picked = '';            /* '' | 'meta' | 'text' — 지금 본문을 채운 출처 */
+    var left = 2, closed = false;
+
+    function close(note) {
+      if (closed || !alive() || picked) return;
+      closed = true;
+      readerFallback(it, note);
+    }
+
+    /* ① 가진 요약(it.d)을 먼저 번역해 본문 자리에 보여 준다 —
+       기사 본문을 기다리는 동안 영문 그대로·번역 전 화면이 남지 않는다 */
+    if (fmtText(it.d)) {
+      READ.loading = false;
+      readerTranslate([fmtText(it.d)], '', true);
+    }
+
+    function ensureImg() {
+      if (READ.img || safeUrl(it.i)) return;
+      imgFetch(it.l).then(function (u) { if (u && alive() && !READ.img) { READ.img = u; readerPaint(); } });
+    }
+
+    function fromMeta(meta) {
+      if (!meta || !alive() || picked === 'text') return;
+      var paras = (meta.paras && meta.paras.length) ? meta.paras
+        : (fmtText(meta.desc) ? [fmtText(meta.desc)] : []);
+      if (!paras.length) return;
+      if (!READ.img && meta.img && !isJunkNewsImg(meta.img)) READ.img = meta.img;
+      picked = 'meta';
+      READ.loading = false;
+      /* 공개 요약까지만 가져온 경우(페이월·봇 차단) 안내를 붙인다 */
+      readerTranslate(paras, paras.length < 3 ? 'limited' : '', false);
+      ensureImg();
+    }
+
+    function fromText(txt) {
+      if (!txt || !alive() || !txt.paras || txt.paras.length < 2) return;
+      if (!READ.img && txt.img && !isJunkNewsImg(txt.img)) READ.img = txt.img;
+      picked = 'text';
+      READ.loading = false;
+      readerTranslate(txt.paras, txt.paras.length < 3 ? 'limited' : '', false);
+      ensureImg();
+    }
+
+    function settle() {
+      if (--left > 0) return;
+      window.clearTimeout(guard);
+      close(L('본문을 가져오지 못해 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the article text — open the original for the full story.'));
+    }
+
+    /* 본문을 오래 기다리지 않는다 — 8초가 지나면 가진 요약으로 마무리한다 */
     var guard = window.setTimeout(function () {
-      if (!alive() || READ.loaded) return;
-      readerFallback(it, L('본문을 바로 가져오지 못했습니다. 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the text in time — open the original for the full story.'));
-    }, 11000);
-    var tP = readerText(url);
-    var mP = readerMeta(url);
-    Promise.all([tP, mP]).then(function (res) {
-      window.clearTimeout(guard);
-      if (!alive()) return;
-      var txt = res[0], meta = res[1];
-      var paras = [];
-      if (txt && txt.paras && txt.paras.length >= 2) paras = txt.paras;
-      else if (meta && meta.paras && meta.paras.length) paras = meta.paras;
-      else if (meta && meta.desc) paras = [meta.desc];
-      else if (it.d) paras = [it.d];
-      if (!paras.length) {
-        READ.paras = [];
-        readerFallback(it, L('본문을 가져오지 못해 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the article text — open the original for the full story.'));
-        return;
-      }
-      if (!READ.img) READ.img = (txt && txt.img) || (meta && meta.img) || it.i || '';
-      if (!READ.img && !it.i) {
-        imgFetch(it.l).then(function (u) { if (u && READ.item === it) { READ.img = u; readerPaint(); } });
-      }
-      readerPaint();
-      /* 공개 요약까지만 가져온 경우(블룸버그 페이월/봇 차단) 안내를 붙인다 */
-      var limited = paras.length < 3;
-      readerTranslate(paras, limited ? 'limited' : '');
-    }, function () {
-      window.clearTimeout(guard);
-      if (!alive()) return;
-      readerFallback(it, L('본문을 가져오지 못해 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the article text — open the original for the full story.'));
-    });
+      close(L('본문을 바로 가져오지 못했습니다. 원문에서 전체 기사를 볼 수 있습니다.', 'Could not load the text in time — open the original for the full story.'));
+    }, 8000);
+
+    /* 둘 중 먼저 오는 쪽으로 바로 그리고, readerText가 늦게 오면 더 긴 본문으로 갈아 끼운다 */
+    readerMeta(url).then(function (meta) { try { fromMeta(meta); } catch (e) {} }, function () {}).then(settle);
+    readerText(url).then(function (txt) { try { fromText(txt); } catch (e) {} }, function () {}).then(settle);
   }
 
   /* 본문을 못 가져왔을 때: 공개된 요약(it.d)이라도 번역해 채우고, 없으면 글 영역을 숨긴다 */
