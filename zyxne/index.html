@@ -11334,7 +11334,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (hit && pfNow() - hit.at < 12000) return hit.p;
     var p = Promise.resolve().then(fn);
     bag[key] = { p: p, at: pfNow() };
-    p.then(function () {
+    p.then(function (v) {
+      /* 실패 응답은 캐시하지 않는다 — 다음 시도가 곧바로 다시 나갈 수 있게 */
+      if (v && v.success === false) {
+        if (bag[key] && bag[key].p === p) delete bag[key];
+        return;
+      }
       bag[key] = { p: p, at: pfNow() };
     }, function () {
       if (bag[key] && bag[key].p === p) delete bag[key];
