@@ -10160,7 +10160,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       ISSUE.sumT = window.setTimeout(function () {
         ISSUE.sumT = 0;
         if (READ.open) return;
-        ISSUE.items.slice(0, 6).forEach(function (x) { try { sumEnsure(x); } catch (e) {} });
+        ISSUE.items.slice(0, 10).forEach(function (x) { try { sumEnsure(x); } catch (e) {} });
       }, 900);
     }
   }
@@ -10662,7 +10662,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (!box || !host) return;
     var isIssue = !!(it && it.articles && it.articles.length);
     if (!isIssue) { box.hidden = true; host.textContent = ''; return; }
-    sumRender(it, sumEnsure(it));
+    sumRender(it, sumEnsure(it, true));
   }
   /* 요약 번역은 목록을 그릴 때 미리 만들어 둔다 — 상세를 누르면 바로 선택 언어 요약이 뜬다 */
   var SUM_Q = { run: 0, list: [] };
@@ -10674,7 +10674,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       })(SUM_Q.list.shift());
     }
   }
-  function sumEnsure(it) {
+  function sumEnsure(it, priority) {
     if (!it || !it.l) return null;
     if (!(it.articles && it.articles.length)) return null;
     var lang = isEn() ? 'en' : 'ko';
@@ -10688,7 +10688,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     for (var i = 0; i < lines.length; i++) { if (trNeed(lines[i])) { need = true; break; } }
     if (!need) return c;
     c.busy = true;
-    SUM_Q.list.push(function () {
+    var job = function () {
       return translateBatch(lines).then(function (out) {
         if (SUMC[it.l] === c) {
           var tr = [];
@@ -10701,7 +10701,9 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         c.busy = false;
         if (READ.open && READ.item && READ.item.l === it.l) sumRender(it, c);
       });
-    });
+    };
+    /* 사용자가 방금 연 이슈는 대기줄 맨 앞으로 */
+    if (priority) SUM_Q.list.unshift(job); else SUM_Q.list.push(job);
     sumPump();
     return c;
   }
@@ -10846,6 +10848,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         if (/^(Title:|URL Source:|Published Time:|Markdown Content:|Warning:|Image \d+:)/i.test(s)) return;
         s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
           .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/\[[^\]]*\]\([^)]*\)?/g, '')      /* 빈 링크·짤린 마크다운 */
+          .replace(/https?:\/\/\S+/g, '')              /* 남은 추적 주소 */
           .replace(/^[#*\-\s]+/, '')
           .replace(/\*\*/g, '')
           .replace(/<[^>]+>/g, '')
@@ -10928,8 +10932,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       } else if (!keepNote) READ.note = '';
       readerPaint();
     }
-    /* 문단은 6개까지 한 번의 요청으로 묶어 번역한다 (예전엔 6번 따로 쐈다) */
-    translateBatch(paras.slice(0, 6)).then(apply, function () { apply(null); });
+    /* 문단은 8개까지 한 번의 요청으로 묶어 번역한다 (예전엔 6번 따로 쐈다) */
+    translateBatch(paras.slice(0, 8)).then(apply, function () { apply(null); });
   }
 
   function loadReaderBody(it, seq) {
