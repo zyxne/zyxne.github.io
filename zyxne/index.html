@@ -9289,6 +9289,130 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return out;
   }
 
+  /* 뉴스 목록 제목 → 핵심 키워드 요약 (원문 제목은 기사 읽기 창에 그대로) */
+  var kwTitle = (function () {
+    "use strict";
+    var MAX_KW = 4, MAX_LEN_KO = 24, MAX_LEN_EN = 34;
+  
+    var KO_STOP = new Set(("것 등 및 또 더 위해 대한 관련 통해 따른 따라 이번 지난 오늘 내일 어제 올해 내년 작년 " +
+      "가운데 속 중 후 전 간 만에 위 아래 이후 이전 앞서 사실상 결국 다시 모두 전격 일제히 대거 " +
+      "시장 속보 단독 종합 1보 2보 3보 영상 포토 사진 인터뷰 칼럼 사설 기자 특파원 뉴스 Q&A 오피니언 " +
+      "있다 없다 했다 한다 된다 됐다 밝혀 밝혔다 말했다 전했다 나서 나선다 보인다 예정 전망 우려 가능성 " +
+      "왜 어떻게 무엇 누가 이유 의미 정리 총정리 한눈에").split(" "));
+    var EN_STOP = new Set(("a an the and or but nor so of in on at to for from by with as into onto over under " +
+      "about after before amid against between through during without within than then this that these those " +
+      "is are was were be been being am do does did has have had will would can could may might must shall should " +
+      "it its it's they them their he she his her we our you your i not no yes says said say report reports " +
+      "according new more most less least very just also still again here there what why how who whom which when " +
+      "where amid via up down out off near per vs versus live update updates breaking exclusive analysis opinion " +
+      "watch video explainer").split(" "));
+  
+    // 한국어 조사·어미 제거(명사 위주로 남김)
+    var KO_JOSA = /(으로써|으로서|에서는|에게서|까지는|부터는|이라도|에서도|으로는|이라며|이라고|라면서|하면서|에서|에게|한테|께서|으로|까지|부터|처럼|보다|마저|조차|이나|이며|이고|라고|라며|이다|입니다|은|는|이|가|을|를|의|에|로|와|과|도|만|나|랑|께)$/;
+    var KO_VERB = /(했다|한다|된다|됐다|돼|되나|하나|할까|될까|인가|일까|했나|한|할|하는|되는|된|하며|하고|해서|하자|했던|됐던|키로|겠다|는다|ㄴ다|였다|었다|았다|이었다|이란|이라는|라는|해야|해도|지만|는데|면서|으며|으면|려면|도록|든|던|르지|하지|되지|않을|않다|않아)$/;
+  
+    function cleanTitle(t) {
+      t = String(t == null ? "" : t).replace(/<[^>]*>/g, " ").replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, " ").replace(/\s+/g, " ").trim();
+      t = t.replace(/\s+[-|–—:·]\s+[^-|–—:·]{1,30}$/, "");           // " - 연합뉴스", " | Bloomberg" 등 출처 꼬리 제거
+      t = t.replace(/^(\[[^\]]{1,12}\]|\([^)]{1,8}\)|【[^】]{1,12}】)\s*/g, ""); // [속보] (종합) 머리표 제거
+      t = t.replace(/\s*(\[[^\]]{1,12}\]|\((종합|상보|속보|1보|2보|영상|포토)\))\s*$/g, "");
+      return t.trim();
+    }
+  
+    function isHangul(t) { return /[가-힣]/.test(t); }
+    function isNumeric(w) { return /\d/.test(w) && /(%|％|원|달러|弗|조|억|만|bp|배|p|bps|\$|€|¥|£|°|년|분기|Q\d|\d)/i.test(w); }
+  
+    function koTokens(t) {
+      // 인용부호 안 구절은 하나로 묶어 우선순위 높임
+      var quoted = [];
+      t = t.replace(/['"‘’“”]([^'"‘’“”]{2,14})['"‘’“”]/g, function (_, q) { quoted.push(q.trim()); return " " + q + " "; });
+      var raw = t.replace(/(\d),(?=\d{3})/g, "$1").split(/[\s…!?;/]+|,(?!\d)|:(?!\d)|\.{2,}/);
+      var out = [];
+      for (var i = 0; i < raw.length; i++) {
+        var w = raw[i].replace(/^[^0-9A-Za-z가-힣$€¥£]+|[^0-9A-Za-z가-힣%％]+$/g, "");
+        if (!w) continue;
+        if (/^\d/.test(w) && isHangul(w)) w = w.replace(KO_JOSA, "");
+        if (isHangul(w) && !/^\d/.test(w)) {
+          var stem = w.replace(KO_JOSA, "");
+          if (stem.length >= 2) w = stem;
+          if (KO_VERB.test(w) && w.length <= 4) continue;    // 짧은 서술어는 버림
+          w = w.replace(KO_VERB, "");
+          if (w.length < 2) continue;
+        }
+        if (KO_STOP.has(w)) continue;
+        var score = 1;
+        if (quoted.indexOf(w) >= 0) score += 2;
+        if (/^[A-Z][A-Za-z0-9&.\-]{1,}$/.test(w)) score += 2;        // AMD, SK하이닉스류 영문 고유명
+        if (isNumeric(w)) score += 1.5;
+        if (/(주|株|증시|지수|금리|환율|실적|코스피|코스닥|나스닥|연준|반도체|관세|IPO|ETF)$/.test(w)) score += 1;
+        if (/^(급락|급등|폭락|폭등|상승|하락|동결|인상|인하|돌파|최고|최저|상향|하향|흑자|적자|상장|합병|인수|파산|리콜)/.test(w)) score += 1;
+        if (isHangul(w) && w.length >= 3) score += 0.3;
+        if (i === 0) score += 0.5;                                      // 한국어 제목은 주제가 앞에 오는 편
+        out.push({ w: w, s: score, i: i });
+      }
+      return out;
+    }
+  
+    var EN_FIN = /^(rates?|inflation|earnings|profits?|revenue|sales|guidance|tariffs?|stocks?|shares|bonds?|yields?|treasur(y|ies)|oil|crude|gold|ipo|merger|deal|buyback|dividend|recession|jobs|payrolls|gdp|cpi|fed|ecb|boj|opec|chips?|semiconductors?|ai|bitcoin|crypto|dollar|yen|yuan|selloff|rally|record|plunge|surge|slump|cut|cuts|hike|hikes|layoffs|recall|bankruptcy|lawsuit|probe|antitrust|sanctions?)$/i;
+  
+    function enTokens(t) {
+      var all = t.split(/\s+/), capN = 0, wordN = 0;
+      all.forEach(function (x, k) {
+        x = x.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+        if (k === 0 || x.length < 3 || EN_STOP.has(x.toLowerCase())) return;
+        wordN++; if (/^[A-Z]/.test(x)) capN++;
+      });
+      var titleCase = wordN >= 3 && capN / wordN > 0.7;                  // 블룸버그식 제목 대문자 표기
+      var words = t.replace(/[“”"‘’]/g, "'").replace(/(\d)\s+(million|billion|trillion)\b/gi, function (_, d, u) { return d + u.charAt(0).toUpperCase(); }).split(/\s+/), out = [], buf = [], bufI = 0;
+      function flush() {
+        if (!buf.length) return;
+        var phrase = buf.join(" ");
+        out.push({ w: phrase, s: 2.5 + Math.min(buf.length - 1, 2) * 0.3, i: bufI });
+        buf = [];
+      }
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i].replace(/^[^0-9A-Za-z$€¥£]+|[^0-9A-Za-z%]+$/g, "").replace(/'s$/i, "");
+        var lower = w.toLowerCase();
+        if (!w) { flush(); continue; }
+        var cap = /^[A-Z0-9$€¥£]/.test(w) && i > 0 && !EN_STOP.has(lower) && (!titleCase || /^[A-Z]{2,}/.test(w));
+        var firstCap = i === 0 && /^[A-Z]/.test(w) && !EN_STOP.has(lower) && /[A-Z].*[A-Z]|^[A-Z][a-z]+$/.test(w);
+        if (titleCase && firstCap && !/^[A-Z]{2,}/.test(w)) { flush(); out.push({ w: w, s: 2.6, i: i }); continue; }
+        if (isNumeric(w) && /[%$€¥£]|\d(bn|b|m|k|tn|trillion|billion|million)?$/i.test(w)) { flush(); out.push({ w: w, s: 2, i: i }); continue; }
+        if ((cap || firstCap) && !/^\d+$/.test(w)) { if (!buf.length) bufI = i; buf.push(w); if (/[,;:]$/.test(words[i])) flush(); continue; }
+        flush();
+        if (EN_STOP.has(lower) || w.length < 3) continue;
+        out.push({ w: titleCase || /[A-Z]/.test(w.slice(1)) ? w : lower, s: 1 + (w.length >= 6 ? 0.4 : 0) + (EN_FIN.test(w) ? 1.2 : 0), i: i });
+      }
+      flush();
+      return out;
+    }
+  
+    function pick(tokens, maxLen) {
+      var seen = new Set(), uniq = [];
+      tokens.forEach(function (t) { var k = t.w.toLowerCase(); if (!seen.has(k)) { seen.add(k); uniq.push(t); } });
+      var ranked = uniq.slice().sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+      var chosen = [], len = 0;
+      for (var j = 0; j < ranked.length && chosen.length < MAX_KW; j++) {    // 점수 높은 순으로 길이 한도까지
+        var add = ranked[j].w.length + (chosen.length ? 3 : 0);
+        if (len + add > maxLen && chosen.length >= 2) continue;
+        chosen.push(ranked[j]); len += add;
+      }
+      chosen.sort(function (a, b) { return a.i - b.i; });                  // 표시는 원문 순서
+      return chosen.map(function (t) { return t.w; });
+    }
+  
+    function zxNewsKeywords(title, lang) {
+      var t = cleanTitle(title);
+      if (!t) return "";
+      var ko = lang ? lang === "ko" : isHangul(t);
+      var kws = ko ? pick(koTokens(t), MAX_LEN_KO) : pick(enTokens(t), MAX_LEN_EN);
+      if (kws.length < 2) return t;                                    // 뽑을 게 부족하면 원문 그대로
+      return kws.join(" · ");
+    }
+  
+    return zxNewsKeywords;
+  })();
+
   function cleanTitle(t) {
     return String(t || '')
       .replace(/\s+[-–—]\s+[^-–—|]{2,28}$/, '')
@@ -9671,7 +9795,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     Array.prototype.forEach.call(nodes, function (a) {
       var t = a.querySelector('.nws-ttl, .nws-rank-t');
       var s = a.querySelector('.nws-sum');
-      if (t && r.tt) t.textContent = cleanTitle(r.tt);
+      if (t && r.tt) t.textContent = kwTitle(cleanTitle(r.tt));
       if (s && r.td) s.textContent = r.td;
     });
   }
@@ -9925,7 +10049,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       a.setAttribute('data-ntr', trKeyOf(it.l));
       a.appendChild(el('b', 'nws-rank-n', String(i + 1)));
       var body = el('span', 'nws-rank-body');
-      body.appendChild(el('span', 'nws-rank-t', cleanTitle(it.t)));
+      body.appendChild(el('span', 'nws-rank-t', kwTitle(cleanTitle(it.t))));
       var sub = el('span', 'nws-rank-sub');
       if (it.kr || it.gl) {
         sub.appendChild(el('span', 'nws-rank-c', L('한국 ' + (it.kr || 0) + ' · 해외 ' + (it.gl || 0), 'KR ' + (it.kr || 0) + ' · Global ' + (it.gl || 0))));
@@ -10223,7 +10347,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       if (rel) { k.appendChild(el('span', 'dot')); k.appendChild(el('span', 'nws-t', rel)); }
       if (it.a) { k.appendChild(el('span', 'dot')); k.appendChild(el('span', 'nws-au', it.a)); }
       body.appendChild(k);
-      body.appendChild(el('h3', 'nws-ttl', it.t));
+      body.appendChild(el('h3', 'nws-ttl', kwTitle(it.t)));
       if (it.d) body.appendChild(el('p', 'nws-sum', it.d));
       a.appendChild(body);
       a.addEventListener('click', function (e) { e.preventDefault(); openReader(it); });
