@@ -2682,6 +2682,9 @@ html[data-theme=light] .fxm-chart{background:rgba(15,23,42,.03)}
   text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 .nws-rank:first-of-type{border-top:0}
+@keyframes nws-fade{from{opacity:0}to{opacity:1}}
+.nws-in,.nws-fade{animation:nws-fade 200ms ease-out}
+@media (prefers-reduced-motion:reduce){.nws-in,.nws-fade{animation:none}}
 .nws-rank:active{opacity:.65}
 .nws-rank-n{
   flex:none;width:18px;text-align:center;
@@ -2693,7 +2696,7 @@ html[data-theme=light] .fxm-chart{background:rgba(15,23,42,.03)}
 .nws-top2 .nws-rank-n,.nws-top3 .nws-rank-n{font-size:13.5px}
 .nws-rank-body{flex:1 1 auto;min-width:0;display:block;overflow:hidden}
 .nws-rank-t{
-  display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;min-height:2.68em;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;
   font-size:14px;font-weight:600;line-height:1.34;
   letter-spacing:-.024em;color:var(--text);
 }
@@ -9289,7 +9292,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return out;
   }
 
-  /* 뉴스 목록 제목 → 핵심 키워드 요약 (원문 제목은 기사 읽기 창에 그대로) */
+  /* 실시간 이슈 제목 → 핵심 키워드 요약 (원문 제목은 기사 읽기 창에 그대로) */
   var kwTitle = (function () {
     "use strict";
     var MAX_KW = 4, MAX_LEN_KO = 24, MAX_LEN_EN = 34;
@@ -9387,12 +9390,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       return out;
     }
   
-    function pick(tokens, maxLen) {
+    function pick(tokens, maxLen, maxKw) {
       var seen = new Set(), uniq = [];
       tokens.forEach(function (t) { var k = t.w.toLowerCase(); if (!seen.has(k)) { seen.add(k); uniq.push(t); } });
       var ranked = uniq.slice().sort(function (a, b) { return b.s - a.s || a.i - b.i; });
       var chosen = [], len = 0;
-      for (var j = 0; j < ranked.length && chosen.length < MAX_KW; j++) {    // 점수 높은 순으로 길이 한도까지
+      for (var j = 0; j < ranked.length && chosen.length < maxKw; j++) {    // 점수 높은 순으로 길이 한도까지
         var add = ranked[j].w.length + (chosen.length ? 3 : 0);
         if (len + add > maxLen && chosen.length >= 2) continue;
         chosen.push(ranked[j]); len += add;
@@ -9401,11 +9404,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       return chosen.map(function (t) { return t.w; });
     }
   
-    function zxNewsKeywords(title, lang) {
+    function zxNewsKeywords(title, lang, long) {
       var t = cleanTitle(title);
       if (!t) return "";
       var ko = lang ? lang === "ko" : isHangul(t);
-      var kws = ko ? pick(koTokens(t), MAX_LEN_KO) : pick(enTokens(t), MAX_LEN_EN);
+      var kws = long ? (ko ? pick(koTokens(t), 40, 6) : pick(enTokens(t), 56, 6))      // 실시간 이슈: 키워드 더 많이
+      : (ko ? pick(koTokens(t), MAX_LEN_KO, MAX_KW) : pick(enTokens(t), MAX_LEN_EN, MAX_KW));
       if (kws.length < 2) return t;                                    // 뽑을 게 부족하면 원문 그대로
       return kws.join(" · ");
     }
@@ -9786,6 +9790,51 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       });
     });
   }
+  /* 그릴 때 이미 받아 둔 번역이 있으면 처음부터 번역 제목으로 그린다 (원문→번역 깜빡임 방지) */
+  function ntrTitleNow(it, isSum) {
+    var lang = isEn() ? 'en' : 'ko';
+    var r = NTR[it.l];
+    if (r && r.lang === lang && (isSum ? r.td : r.tt)) return isSum ? r.td : r.tt;
+    var src = isSum ? String(it.d || '').slice(0, 400) : (it.t || '');
+    try {
+      var s = fmtText(src);
+      if (s && trNeed(s)) {
+        var hit = trGet((/[가-힣]/.test(s) ? 'ko' : 'en') + '2' + lang, s);
+        if (hit) return hit;
+      }
+    } catch (e) {}
+    return isSum ? it.d : it.t;
+  }
+  /* 목록 갱신: 바뀐 줄만 교체하고 같은 줄은 그대로 둔다 (전체 다시 그리기로 화면이 흔들리지 않게) */
+  function nwsSig(a) { return (a.getAttribute('href') || '') + '|' + a.textContent + '|' + (a.querySelector('img') ? 1 : 0); }
+  function nwsSwap(host, rows) {
+    var old = {};
+    Array.prototype.forEach.call(host.children, function (c) { if (c._nwsSig) old[c._nwsSig] = c; });
+    var had = host.children.length && !host.querySelector('.nws-skel, .nws-rank-skel');
+    var out = rows.map(function (a) {
+      var sig = nwsSig(a);
+      if (old[sig]) {
+        var keep = old[sig]; delete old[sig];
+        keep.classList.remove('nws-in');
+        Array.prototype.forEach.call(keep.querySelectorAll('.nws-fade'), function (n) { n.classList.remove('nws-fade'); });
+        return keep;
+      }
+      a._nwsSig = sig;
+      if (had) a.classList.add('nws-in');
+      return a;
+    });
+    if (!had) host.textContent = '';
+    out.forEach(function (a, i) { if (host.children[i] !== a) host.insertBefore(a, host.children[i] || null); });
+    while (host.children.length > out.length) host.removeChild(host.lastElementChild);
+  }
+  function nwsSetText(node, txt) {
+    if (node.textContent === txt) return;
+    node.textContent = txt;
+    node.classList.remove('nws-fade');
+    void node.offsetWidth;
+    node.classList.add('nws-fade');
+  }
+
   function newsPaintTr(it) {
     var k = trKeyOf(it.l);
     var lang = isEn() ? 'en' : 'ko';
@@ -9795,8 +9844,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     Array.prototype.forEach.call(nodes, function (a) {
       var t = a.querySelector('.nws-ttl, .nws-rank-t');
       var s = a.querySelector('.nws-sum');
-      if (t && r.tt) t.textContent = kwTitle(cleanTitle(r.tt));
-      if (s && r.td) s.textContent = r.td;
+      if (t && r.tt) {
+        var nt = t.classList.contains('nws-rank-t') ? kwTitle(cleanTitle(r.tt), null, true) : cleanTitle(r.tt);
+        nwsSetText(t, nt);
+      }
+      if (s && r.td) nwsSetText(s, r.td);
+      if (a._nwsSig) a._nwsSig = nwsSig(a);
     });
   }
 
@@ -10036,7 +10089,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       }
       return;
     }
-    host.textContent = '';
+    var rows = [];
     ISSUE.items.slice(0, 10).forEach(function (it, i) {
       var href = safeUrl(it.l);
       if (!href) return;
@@ -10049,7 +10102,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       a.setAttribute('data-ntr', trKeyOf(it.l));
       a.appendChild(el('b', 'nws-rank-n', String(i + 1)));
       var body = el('span', 'nws-rank-body');
-      body.appendChild(el('span', 'nws-rank-t', kwTitle(cleanTitle(it.t))));
+      body.appendChild(el('span', 'nws-rank-t', kwTitle(cleanTitle(ntrTitleNow(it)), null, true)));
       var sub = el('span', 'nws-rank-sub');
       if (it.kr || it.gl) {
         sub.appendChild(el('span', 'nws-rank-c', L('한국 ' + (it.kr || 0) + ' · 해외 ' + (it.gl || 0), 'KR ' + (it.kr || 0) + ' · Global ' + (it.gl || 0))));
@@ -10063,7 +10116,10 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       a.appendChild(body);
       if (it.tag) a.appendChild(el('i', 'nws-rank-tag', it.tag));
       a.addEventListener('click', function (e) { e.preventDefault(); openReader(it); });
-      host.appendChild(a);
+      rows.push(a);
+    });
+    nwsSwap(host, rows);
+    ISSUE.items.slice(0, 10).forEach(function (it) {
       var r = ntrRec(it);
       if (r.done) window.setTimeout(function () { newsPaintTr(it); }, 0);
     });
@@ -10314,7 +10370,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       host.appendChild(el('p', 'mkt-empty', L('표시할 기사가 없습니다.', 'No articles yet.')));
       return;
     }
-    host.textContent = '';
+    var rows = [];
     NEWS.items.forEach(function (it) {
       it.src = it.src || 'Bloomberg';
       var href = safeUrl(it.l);
@@ -10347,11 +10403,16 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       if (rel) { k.appendChild(el('span', 'dot')); k.appendChild(el('span', 'nws-t', rel)); }
       if (it.a) { k.appendChild(el('span', 'dot')); k.appendChild(el('span', 'nws-au', it.a)); }
       body.appendChild(k);
-      body.appendChild(el('h3', 'nws-ttl', kwTitle(it.t)));
-      if (it.d) body.appendChild(el('p', 'nws-sum', it.d));
+      var tt0 = ntrTitleNow(it);
+      body.appendChild(el('h3', 'nws-ttl', tt0 === it.t ? it.t : cleanTitle(tt0)));
+      if (it.d) body.appendChild(el('p', 'nws-sum', ntrTitleNow(it, true)));
       a.appendChild(body);
       a.addEventListener('click', function (e) { e.preventDefault(); openReader(it); });
-      host.appendChild(a);
+      rows.push(a);
+    });
+    nwsSwap(host, rows);
+    NEWS.items.forEach(function (it) {
+      if (!safeUrl(it.l)) return;
       var r = ntrRec(it);
       if (r.done) window.setTimeout(function () { newsPaintTr(it); }, 0);
     });
