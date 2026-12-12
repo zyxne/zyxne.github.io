@@ -8759,6 +8759,32 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return lang + '|' + th + '|' + parts.join('|');
   }
 
+  /* 시장 목록은 시세가 바뀔 때마다 새로 그려진다(2.6초 주기). 누르는 도중에 행이
+     바뀌면 누른 행이 사라져 탭이 빠지고 눌림 표시도 끊겼다. 손가락이 목록 위에
+     있는 동안에는 다시 그리지 않고, 뗀 뒤에 한 번 그린다. */
+  var MKT_PRESS = { on: false, at: 0, pend: false };
+  function mktHeld() {
+    if (MKT_PRESS.on && Date.now() - MKT_PRESS.at > 1500) MKT_PRESS.on = false;
+    if (MKT_PRESS.on) MKT_PRESS.pend = true;
+    return MKT_PRESS.on;
+  }
+  (function () {
+    function inList(t) { return !!(t && t.closest && t.closest('#mktIndexList,#mktFxList,#mktStockList')); }
+    doc.addEventListener('pointerdown', function (e) {
+      if (inList(e.target)) { MKT_PRESS.on = true; MKT_PRESS.at = Date.now(); }
+    }, true);
+    function release() {
+      if (!MKT_PRESS.on) return;
+      MKT_PRESS.on = false;
+      if (!MKT_PRESS.pend) return;
+      MKT_PRESS.pend = false;
+      /* click 은 pointerup 다음에 온다 — 행을 바꾸기 전에 click 이 먼저 지나가게 둔다 */
+      window.setTimeout(function () { try { mktRender(); } catch (e) {} }, 160);
+    }
+    doc.addEventListener('pointerup', release, true);
+    doc.addEventListener('pointercancel', release, true);
+  })();
+
   function mktRender() {
     var mt = $('mktTitle');
     if (mt) mt.textContent = L('시장', 'Market');
@@ -8779,13 +8805,15 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     var stS = doc.querySelector('#mktPanel-stk .mkt-sync');
     if (stS) stS.textContent = L('탭하면 차트', 'Tap for chart');
     var idx = $('mktIndexList');
-    if (idx && MKT.seg === 'idx') {
+    var held = mktHeld();
+    if (idx && MKT.seg === 'idx' && !held) {
       var sigI = mktSigOf('idx');
       if (idx.__zxSig !== sigI) {
         idx.__zxSig = sigI;
         idx.textContent = '';
         var data = (window.zxMarketIndices || []).filter(function (c) { return IDX_MAP[c.id]; });
         if (!data.length) {
+          idx.__zxSkel = true;
           for (var i = 0; i < 5; i++) {
             var sk = el('div', 'mkt-row');
             var s1 = el('span', 'mkt-flag');
@@ -8797,12 +8825,15 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
             idx.appendChild(sk);
           }
         } else {
+          var fromSkel = idx.__zxSkel;
+          idx.__zxSkel = false;
           data.forEach(function (c) { idx.appendChild(indexRow(c)); });
+          if (fromSkel && typeof window.zxListIn === 'function') window.zxListIn(idx);
         }
       }
     }
     var fx = $('mktFxList');
-    if (fx && MKT.seg === 'fx') {
+    if (fx && MKT.seg === 'fx' && !held) {
       var sigF = mktSigOf('fx');
       if (fx.__zxSig !== sigF) {
         fx.__zxSig = sigF;
@@ -8812,7 +8843,10 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       }
     }
     var stk = $('mktStockList');
-    if (stk && MKT.seg === 'stk') {
+    var stkMine = stk && MKT.seg === 'stk' && !held ? holdingsData().concat(watchData()) : null;
+    var stkSig = stkMine ? (isEn() ? 'en' : 'ko') + '|' + JSON.stringify(stkMine) : '';
+    if (stkMine && stk.__zxSig !== stkSig) {
+      stk.__zxSig = stkSig;
       stk.textContent = '';
       var seen = {};
       var mine = holdingsData().concat(watchData());
@@ -10713,17 +10747,18 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return c;
   }
   /* 이슈 요약은 접힌 채로 열고, 머리를 누르면 펼친다. 다른 이슈를 열면 다시 접는다 */
-  function sumFold(open) {
+  function sumFold(open, anim) {
     var btn = $('nwsReadSumBtn'), host = $('nwsReadSumList');
     if (!btn || !host) return;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    host.hidden = !open;
+    if (anim && typeof window.zxFold === 'function') window.zxFold(host, open);
+    else host.hidden = !open;
   }
   (function () {
     var btn = $('nwsReadSumBtn');
     if (btn) btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      sumFold(btn.getAttribute('aria-expanded') !== 'true');
+      sumFold(btn.getAttribute('aria-expanded') !== 'true', true);
     });
   })();
   function sumRender(it, c) {
@@ -10813,7 +10848,8 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
           e.stopPropagation();
           READ.relOpen = !READ.relOpen;
           hb.setAttribute('aria-expanded', READ.relOpen ? 'true' : 'false');
-          lst.hidden = !READ.relOpen;
+          if (typeof window.zxFold === 'function') window.zxFold(lst, READ.relOpen);
+          else lst.hidden = !READ.relOpen;
         });
         rel.appendChild(hb);
         rel.appendChild(lst);
@@ -11618,6 +11654,209 @@ html[data-zxmotion="off"] .mkt-seg button,html[data-zxmotion="off"] .fxm-seg but
     wrapped.__zxq=1;
     L.createIcons=wrapped;
   },25);
+})();
+</script>
+<style id="zxMotionCss">
+/* ZYXNE · 움직임 다듬기 (2026-12-12)
+   - 탭 전환은 지금처럼 즉시. 여기서는 손대지 않는다.
+   - 누를 때: 눌림 표시가 없던 보유 카드에 살짝 눌리는 느낌, 행 배경은 부드럽게 빠진다.
+   - 시트: 닫힐 때는 열릴 때보다 짧게(180ms) 빠진다. 표면 색은 그대로(불투명).
+   - 움직임 줄이기(시스템) 또는 설정의 모션 끔이면 크기·위치 움직임은 뺀다. */
+:root{--zx-out:cubic-bezier(.16,1,.3,1)}
+
+/* 1) 누를 때 */
+.pf-card-link{-webkit-tap-highlight-color:transparent;transition:transform 180ms var(--zx-out),background-color 180ms ease,border-color 180ms ease}
+.pf-card-link:active{transform:scale(.985);transition-duration:90ms}
+.pf-card-link:has(.pf-actions button:active){transform:none}
+.mkt-row,.pf-entry-cell{transition:background-color 200ms ease}
+.mkt-row:active,.pf-entry-cell:active{transition-duration:0s}
+
+/* 2) 시트 — 닫힘은 짧고 가속으로 */
+.lg-modal:not(.is-open) .lg-sheet{transition:opacity 160ms ease-in,transform 180ms ease-in}
+.lg-modal:not(.is-open) .lg-scrim{transition:opacity 180ms ease-in}
+
+/* 3) 목록이 처음 채워질 때(로딩 → 값) 한 번만 부드럽게 */
+.zx-list-in>*{animation:zx-list-in 240ms var(--zx-out) both}
+@keyframes zx-list-in{from{opacity:0}to{opacity:1}}
+
+/* 움직임 줄이기 / 모션 끔 */
+@media (prefers-reduced-motion: reduce){
+  .pf-card-link,.pf-card-link:active{transform:none!important}
+}
+html[data-zxmotion="off"] .pf-card-link,
+html[data-zxmotion="off"] .pf-card-link:active{transform:none!important}
+</style>
+<script id="zxMotionJs">
+/* ZYXNE · 움직임 다듬기 (2026-12-12)
+   1) 시세 숫자가 바뀌면 새 값이 2px 아래(오름)·위(내림)에서 살짝 떠오르며 들어온다.
+      자리 폭은 그대로(tabular-nums)라 옆 글자가 밀리지 않는다.
+      같은 값으로 다시 그려진 경우, 화면 밖, 숫자가 아닌 글자(가리기 등)는 건너뛴다.
+   2) window.zxFold(el, open) — 접기·펼치기를 높이로 부드럽게.
+   3) window.zxListIn(el) — 로딩 자리표시가 값으로 바뀔 때 한 번 흐리게 들어온다. */
+(function () {
+  'use strict';
+  var DOC = document, ROOT = DOC.documentElement;
+  var EASE = 'cubic-bezier(.16,1,.3,1)';
+
+  function calm() {
+    try { if (ROOT.getAttribute('data-zxmotion') === 'off') return true; } catch (e) {}
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    return false;
+  }
+  function canAnimate(el) { return !!(el && typeof el.animate === 'function'); }
+
+  /* ---------------------------------------------------------------- 1) 시세 틱 */
+  var NUM_SEL = [
+    '#totalValue', '#totalCost', '#totalProfit', '#totalReturnRate',
+    '#krValue', '#krProfit', '#usValue', '#usValueKrw',
+    '.pf-kv>b', '.pf-kv>i',
+    '.mkt-end>b', '.mkt-end>i',
+    '.fxstat-big', '.fxstat-delta',
+    '.pfv-hero-val', '.pfv-kpi>b', '.pfv-end>b', '.pfv-end>i',
+    '.zx-w-bot>b', '.zx-w-bot>i', '.chart-px'
+  ].join(',');
+  var LIST_SEL = '#mktIndexList,#mktFxList,#mktStockList';
+
+  function numOf(t) {
+    var m = String(t == null ? '' : t).replace(/[₩$\s ]/g, '').replace(/−/g, '-')
+      .match(/[-+]?\d[\d,]*(?:\.\d+)?/);
+    if (!m) return NaN;
+    return parseFloat(m[0].replace(/,/g, ''));
+  }
+  function onScreen(el) {
+    if (!el || !el.isConnected || DOC.hidden) return false;
+    var r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return false;
+    var vh = window.innerHeight || ROOT.clientHeight || 0;
+    return r.bottom > 0 && r.top < vh;
+  }
+  var bootAt = Date.now();
+  function tick(el, oldText, newText, budget) {
+    if (budget.n <= 0) return;
+    if (oldText === newText) return;
+    var a = numOf(oldText), b = numOf(newText);
+    if (!isFinite(a) || !isFinite(b) || a === b) return;
+    if (!canAnimate(el) || !onScreen(el)) return;
+    budget.n--;
+    try { if (el.__zxTick) el.__zxTick.cancel(); } catch (e) {}
+    var frames;
+    if (calm()) frames = [{ opacity: 0.45 }, { opacity: 1 }];
+    else {
+      var dy = b > a ? 3 : -3;
+      frames = [{ opacity: 0.35, transform: 'translateY(' + dy + 'px)' }, { opacity: 1, transform: 'translateY(0)' }];
+    }
+    try { el.__zxTick = el.animate(frames, { duration: calm() ? 180 : 280, easing: EASE }); } catch (e) {}
+  }
+  function numHost(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (!el || !el.closest) return null;
+    return el.closest(NUM_SEL);
+  }
+  function rowKey(row) {
+    var b = row && row.querySelector && row.querySelector('.mkt-main>b');
+    return b ? String(b.textContent || '') : '';
+  }
+  function rowVals(row) {
+    var b = row.querySelector('.mkt-end>b'), i = row.querySelector('.mkt-end>i');
+    return { b: b ? b.textContent : '', i: i ? i.textContent : '' };
+  }
+
+  function onMut(list) {
+    if (Date.now() - bootAt < 1200) return;
+    var budget = { n: 40 };
+    var seen = [], oldRows = {}, newRows = [];
+    for (var k = 0; k < list.length; k++) {
+      var m = list[k], t = m.target, host;
+      /* 시장 목록은 행을 통째로 새로 만든다 → 지운 행과 새 행을 이름으로 짝지어 비교 */
+      if (m.type === 'childList' && t && t.nodeType === 1 && t.matches && t.matches(LIST_SEL)) {
+        for (var r = 0; r < m.removedNodes.length; r++) {
+          var rn = m.removedNodes[r];
+          if (rn.nodeType === 1 && rn.classList && rn.classList.contains('mkt-row')) {
+            var key = rowKey(rn);
+            if (key) oldRows[t.id + '|' + key] = rowVals(rn);
+          }
+        }
+        for (var q = 0; q < m.addedNodes.length; q++) {
+          var an = m.addedNodes[q];
+          if (an.nodeType === 1 && an.classList && an.classList.contains('mkt-row')) newRows.push([t.id, an]);
+        }
+        continue;
+      }
+      if (m.type === 'characterData') {
+        host = numHost(t);
+        if (host && seen.indexOf(host) < 0) {
+          /* 같은 요소 안에서 이전 글자를 다시 맞춰 본다(글자 노드 하나짜리가 대부분) */
+          var before = host.childNodes.length === 1 ? m.oldValue : null;
+          if (before != null) { seen.push(host); tick(host, before, host.textContent, budget); }
+        }
+      } else if (m.type === 'childList') {
+        host = t && t.nodeType === 1 && t.matches && t.matches(NUM_SEL) ? t : null;
+        if (host && seen.indexOf(host) < 0) {
+          var old = '', onlyText = m.removedNodes.length > 0;
+          for (var j = 0; j < m.removedNodes.length; j++) {
+            var n = m.removedNodes[j];
+            if (n.nodeType !== 3) { onlyText = false; break; }
+            old += n.nodeValue;
+          }
+          if (onlyText) { seen.push(host); tick(host, old, host.textContent, budget); }
+        }
+      }
+    }
+    for (var w = 0; w < newRows.length; w++) {
+      var row = newRows[w][1];
+      var prev = oldRows[newRows[w][0] + '|' + rowKey(row)];
+      if (!prev) continue;
+      var now = rowVals(row);
+      var nb = row.querySelector('.mkt-end>b'), ni = row.querySelector('.mkt-end>i');
+      if (nb) tick(nb, prev.b, now.b, budget);
+      if (ni) tick(ni, prev.i, now.i, budget);
+    }
+  }
+
+  function startObserver() {
+    if (!window.MutationObserver || !DOC.body) return;
+    var mo = new MutationObserver(onMut);
+    mo.observe(DOC.body, { subtree: true, childList: true, characterData: true, characterDataOldValue: true });
+  }
+
+  /* ------------------------------------------------------------- 2) 접기·펼치기 */
+  window.zxFold = function (el, open) {
+    if (!el) return;
+    var from = el.hidden ? 0 : el.getBoundingClientRect().height;
+    try { if (el.__zxFold) el.__zxFold.cancel(); } catch (e) {}
+    el.__zxFold = null;
+    if (calm() || !canAnimate(el)) { el.hidden = !open; el.style.overflow = ''; return; }
+    el.hidden = false;
+    var to = open ? el.scrollHeight : 0;
+    if (Math.abs(to - from) < 2) { el.hidden = !open; return; }
+    el.style.overflow = 'hidden';
+    var anim;
+    try {
+      anim = el.animate(
+        [{ height: from + 'px', opacity: open ? 0 : 1 }, { height: to + 'px', opacity: open ? 1 : 0 }],
+        { duration: open ? 240 : 180, easing: open ? EASE : 'cubic-bezier(.4,0,1,1)' }
+      );
+    } catch (e) { el.hidden = !open; el.style.overflow = ''; return; }
+    el.__zxFold = anim;
+    anim.onfinish = function () {
+      if (el.__zxFold !== anim) return;
+      el.__zxFold = null;
+      el.style.overflow = '';
+      el.hidden = !open;
+    };
+  };
+
+  /* ------------------------------------------------------------ 3) 목록 첫 채움 */
+  window.zxListIn = function (el) {
+    if (!el || calm()) return;
+    el.classList.remove('zx-list-in');
+    void el.offsetWidth;
+    el.classList.add('zx-list-in');
+    window.setTimeout(function () { el.classList.remove('zx-list-in'); }, 320);
+  };
+
+  if (DOC.readyState === 'loading') DOC.addEventListener('DOMContentLoaded', startObserver);
+  else startObserver();
 })();
 </script>
 </body></html>
