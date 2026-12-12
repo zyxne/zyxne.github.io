@@ -9562,7 +9562,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
   function trKeyOf(s) { return hash32(s) + '-' + String(s).length; }
   function trDirKey(dir, s) { return dir + ':' + trKeyOf(s); }
-  function trGet(dir, s) { var v = trMapGet()[trDirKey(dir, s)]; return typeof v === 'string' ? v : ''; }
+  function trGet(dir, s) { var v = trMapGet()[trDirKey(dir, s)]; return typeof v === 'string' ? (/2ko$/.test(dir) ? koPlain(v) : v) : ''; }
   function trPut(dir, s, out) {
     out = String(out || '').slice(0, 1000);
     if (!out || out === s) return;
@@ -9631,10 +9631,60 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       } catch (e) { return ''; }
     }, function () { return ''; });
   }
+  function koOut(v, tl) { return (v && tl === 'ko') ? String(v).split('\n').map(koPlain).join('\n') : v; }
   function trChunkOne(p, sl, tl) {
+    var p0 = p;
+    p = String(p).replace(/[’‘]/g, "'");               /* 굽은 따옴표는 번역기가 고유명사로 오인한다 (Fed’s → Fed의) */
     return trGoogle(p, sl, tl, 4500).then(function (v) { return v || trLingva(p, sl, tl, 4500); })
       .then(function (v) { return v || trMemory(p, sl, tl, 4500); })
-      .then(function (v) { return v || p; });
+      .then(function (v) { return koOut(v, tl) || p0; });
+  }
+
+  /* 번역문 다듬기 — 기계 번역의 '~했습니다.' 말투를 기사체로, 제목은 헤드라인체로 */
+  var KO_NAME = { 'Nvidia': '엔비디아', 'NVIDIA': '엔비디아', 'Apple': '애플', 'Tesla': '테슬라', 'Microsoft': '마이크로소프트',
+    'Amazon': '아마존', 'Google': '구글', 'Alphabet': '알파벳', 'Meta': '메타', 'Bitcoin': '비트코인', 'OpenAI': '오픈AI',
+    'Samsung': '삼성', 'Intel': '인텔', 'Netflix': '넷플릭스', 'Boeing': '보잉', 'Fed': '연준', 'ECB': '유럽중앙은행', 'BOJ': '일본은행',
+    'Treasury': '미 재무부', 'Wall Street': '월가', 'S&P 500': 'S&P500' };
+  var KO_ACT = '상승|하락|급등|급락|상회|하회|발표|인상|인하|동결|확대|축소|증가|감소|기록|돌파|경고|검토|추진|합의|승인|출시|인수|매각|투자|철회|연기|반등|둔화|개선|악화|유지|제기|부인|확인|공개|체결|신청|결정|선언|예고|강화|완화|회복|급증|급감|폭락|폭등|하향|상향|조정|재개|중단|착수|시작|종료|경신|달성|마감|전환|진출|철수|협상|촉구|요구|제안|거부|반대|지지|확정|도입|해고|감원|채용|파산|상장|소송|제소|조사|발효|타결|결렬|반발|우려|약세|강세|부진|호조|선방|급반등|상승세|하락세';
+  var KO_ADJ = { '큽': '크다', '다릅': '다르다', '빠릅': '빠르다', '나쁩': '나쁘다', '바쁩': '바쁘다', '비쌉': '비싸다', '쌉': '싸다', '깁': '길다' };
+  function koPlain(s) {
+    s = String(s || '');
+    if (!/[가-힣]/.test(s)) return s;
+    s = s.replace(/([가-힣]+)니다(?=[.!]?(\s|$|["”’']))/g, function (all, w) {
+      if (/입$/.test(w)) return w.slice(0, -1) + '이다';
+      if (/습$/.test(w)) return w.slice(0, -1) + '다';
+      for (var k in KO_ADJ) if (w.slice(-k.length) === k) return w.slice(0, -k.length) + KO_ADJ[k];
+      var c = w.charCodeAt(w.length - 1) - 0xAC00;
+      if (c < 0 || c > 11171 || c % 28 !== 17) return all;          /* 받침 ㅂ 이 아니면 그대로 */
+      return w.slice(0, -1) + String.fromCharCode(0xAC00 + c - 17 + 4) + '다';   /* 합니다 → 한다 */
+    });
+    s = s.replace(/([가-힣])하여(?=\s)/g, '$1해');
+    for (var n in KO_NAME) s = s.split(n).join(KO_NAME[n]).replace(new RegExp(KO_NAME[n] + '(?=[A-Za-z])', 'g'), n);
+    return s;
+  }
+  function koHead(s) {
+    s = koPlain(s).replace(/\s+/g, ' ').trim();
+    if (!/[가-힣]/.test(s)) return s;
+    s = s.replace(/[.。]\s*$/, '');
+    var said = /^(.*?\S)\s*(?:이)?라고\s*(?:말했다|말한다|밝혔다|밝힌다|전했다|했다|주장했다|강조했다|경고했다)$/.exec(s);
+    var act = new RegExp('(^|\\s)([^\\s]*?)(을|를)?\\s?(' + KO_ACT + ')(했다|한다|됐다|되었다|된다|하고 있다|할 예정이다|할 것으로 (?:예상|전망)된다|할 것이다)$');
+    if (said) {
+      var w = said[1].split(' '), j = -1;
+      for (var i = 0; i < Math.min(3, w.length - 1); i++) if (/[가-힣](은|는)$/.test(w[i])) { j = i; break; }
+      if (j >= 0) {
+        var who = w.slice(0, j + 1).join(' ').replace(/(은|는)$/, '');
+        return who + ' "' + w.slice(j + 1).join(' ') + '"';
+      }
+      return said[1];
+    }
+    var m = act.exec(s);
+    if (m) {
+      var tail = m[5], suf = /예정/.test(tail) ? ' 예정' : /것/.test(tail) ? ' 전망' : /하고 있다/.test(tail) ? ' 중' : '';
+      s = s.slice(0, m.index) + m[1] + m[2] + (m[2] ? ' ' : '') + m[4] + suf;
+      s = s.replace(/\s{2,}/g, ' ');
+      s = s.replace(/^([^\s]{1,14}?)(은|는)\s/, '$1, ');
+    }
+    return s.trim();
   }
 
   function translateText(text) {
@@ -9680,11 +9730,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     return isEn() ? hangul : !hangul;
   }
   function trOne(text, sl, tl, ms) {
+    text = String(text).replace(/[’‘]/g, "'");
     return trGoogle(text, sl, tl, ms).then(function (v) {
       return v || trLingva(text, sl, tl, ms);
     }).then(function (v) {
       return v || trMemory(text, sl, tl, ms);
-    }).then(function (v) { return v || ''; }, function () { return ''; });
+    }).then(function (v) { return koOut(v, tl) || ''; }, function () { return ''; });
   }
   function translateBatch(lines) {
     var src = (lines || []).map(function (x) { return fmtText(x); });
@@ -9763,7 +9814,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         var r = NTR[m.it.l];
         if (!r || r.lang !== lang) return;
         var v = out && out[i];
-        if (v) r[m.k] = v;
+        if (v) r[m.k] = (m.k === 'tt' && lang === 'ko') ? koHead(v) : v;
       });
       jobs.forEach(function (it) {
         var r = NTR[it.l];
@@ -9790,7 +9841,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       var s = fmtText(src);
       if (s && trNeed(s)) {
         var hit = trGet((/[가-힣]/.test(s) ? 'ko' : 'en') + '2' + lang, s);
-        if (hit) return hit;
+        if (hit) return (!isSum && lang === 'ko') ? koHead(hit) : hit;
       }
     } catch (e) {}
     return isSum ? it.d : it.t;
