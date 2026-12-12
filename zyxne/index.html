@@ -8564,7 +8564,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
 
   function indexRow(card) {
-    var row = rowBase(flagOf(card.country), card.name, card.symbol || '');
+    var row = rowBase(flagOf(card.country), card.name, '');
     row.appendChild(rowSpark(card));
     var end = el('div', 'mkt-end');
     end.appendChild(el('b', null, card.live ? card.price : '—'));
