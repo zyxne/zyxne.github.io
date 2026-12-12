@@ -8425,6 +8425,9 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     { ticker: '000660', ko: 'SK하이닉스', en: 'SK hynix', market: 'KR' }
   ];
 
+  function countryOf(country) {
+    return country === 'KR' ? L('대한민국', 'South Korea') : country === 'US' ? L('미국', 'United States') : country === 'JP' ? L('일본', 'Japan') : '';
+  }
   function flagOf(country) {
     return country === 'KR' ? '🇰🇷' : country === 'US' ? '🇺🇸' : country === 'JP' ? '🇯🇵' : '💱';
   }
@@ -8580,7 +8583,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   }
 
   function indexRow(card) {
-    var row = rowBase(flagOf(card.country), card.name, '');
+    var row = rowBase(flagOf(card.country), card.name, countryOf(card.country));
     row.appendChild(rowSpark(card));
     var end = el('div', 'mkt-end');
     end.appendChild(el('b', null, card.live ? card.price : '—'));
