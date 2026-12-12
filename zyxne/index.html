@@ -10027,16 +10027,6 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       a.appendChild(el('b', 'nws-rank-n', String(i + 1)));
       var body = el('span', 'nws-rank-body');
       body.appendChild(el('span', 'nws-rank-t', issueTitle(ntrTitleNow(it))));
-      var sub = el('span', 'nws-rank-sub');
-      if (it.kr || it.gl) {
-        sub.appendChild(el('span', 'nws-rank-c', L('한국 ' + (it.kr || 0) + ' · 해외 ' + (it.gl || 0), 'KR ' + (it.kr || 0) + ' · Global ' + (it.gl || 0))));
-        if (it.count > 1) { sub.appendChild(el('span', 'dot')); sub.appendChild(el('span', 'nws-rank-c', L('관련 기사 ' + it.count + '건', it.count + ' stories'))); }
-      } else {
-        sub.appendChild(el('span', null, it.src || it.a || 'Google News'));
-      }
-      var rel = relTime(it.p);
-      if (rel) { sub.appendChild(el('span', 'dot')); sub.appendChild(el('span', null, rel)); }
-      body.appendChild(sub);
       a.appendChild(body);
       if (it.tag) a.appendChild(el('i', 'nws-rank-tag', it.tag));
       a.addEventListener('click', function (e) { e.preventDefault(); openReader(it); });
