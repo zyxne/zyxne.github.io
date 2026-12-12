@@ -8477,10 +8477,58 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       arr = card.spark.slice(-40).map(Number).filter(function (x) { return isFinite(x); });
       if (arr.length > 1 && (!m || !m.v || m.v.length < 2)) { sparkMap()[id] = { v: arr, at: Date.now() }; sparkSave(); }
     } else if (m && m.v && m.v.length > 1) arr = m.v.slice(-40);
+    var fx = fxLiveSeries(card);
+    if (fx) return fx;
     var real = arr.length > 1;
     if (!real) arr = sparkFallback(card);
     var up = real ? (arr[arr.length - 1] >= arr[0]) : !!(card && card.live && card.isUp);
     return { v: arr, up: up, real: real };
+  }
+  /* 환율 미니 그래프: 전일 종가 → 오늘 흐름 → 지금 시세. 끝점과 색이 옆의 시세·등락률과 같다 */
+  function fxLiveSeries(card) {
+    if (!card || card.country !== 'FX' || !card.live) return null;
+    var now = Number(card.rawPrice), chg = Number(card.rawChange);
+    if (!(now > 0) || !isFinite(chg)) return null;
+    var prev = now - chg;
+    var e = sparkMap()[sparkId(card) + '|1d'];
+    var mid = (e && e.v && e.v.length > 1) ? e.v.slice(-40) : [];
+    if (!mid.length) {
+      var m = sparkMap()[sparkId(card)];
+      if (!(m && m.v && m.v.length > 1)) return null;
+      var arr = m.v.slice(-40);
+      arr[arr.length - 1] = now;
+      return { v: arr, up: !!card.isUp, real: true };
+    }
+    var v = prev > 0 ? [prev].concat(mid) : mid.slice();
+    v.push(now);
+    return { v: v, up: !!card.isUp, real: true };
+  }
+  var FXI = { at: 0, busy: false };
+  function fxIntraFetch() {
+    if (FXI.busy || Date.now() - FXI.at < 5 * 60 * 1000) return;
+    if (typeof window.fetchLiveOhlcv !== 'function' || typeof window.mapPool !== 'function') return;
+    var cards = (window.zxFxRates || []).filter(function (c) { return c && c.symbol; });
+    if (!cards.length) return;
+    FXI.busy = true; FXI.at = Date.now();
+    window.mapPool(cards, 2, function (c) {
+      return window.fetchLiveOhlcv(c.symbol, '1d', '5m').then(function (q) {
+        var bars = q && q.success && q.bars ? q.bars : [];
+        var vals = bars.map(function (b) { return Number(b.close); }).filter(function (x) { return isFinite(x) && x > 0; });
+        if (vals.length > 1) {
+          var step = Math.max(1, Math.ceil(vals.length / 40)), out = [];
+          for (var i = 0; i < vals.length; i += step) out.push(vals[i]);
+          sparkMap()[sparkId(c) + '|1d'] = { v: out, at: Date.now() }; sparkSave();
+          return true;
+        }
+        return false;
+      }, function () { return false; });
+    }).then(function (res) {
+      FXI.busy = false;
+      if ((res || []).indexOf(true) > -1 && MKT.seg === 'fx') {
+        var fl = $('mktFxList'); if (fl) fl.__zxSig = '';
+        try { mktRender(); } catch (e) {}
+      }
+    }, function () { FXI.busy = false; });
   }
   function sparkTone(card, up) {
     if (!(card && card.live)) {
@@ -9172,6 +9220,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         if (MKT.seg === 'idx') mktRender();
         else if (MKT.seg === 'fx') mktRender();
         sparkFetch();
+        if (MKT.seg === 'fx') fxIntraFetch();
       } catch (e) {}
     }, 2600);
   }
