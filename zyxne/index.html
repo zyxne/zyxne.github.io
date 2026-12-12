@@ -8484,9 +8484,12 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     var up = real ? (arr[arr.length - 1] >= arr[0]) : !!(card && card.live && card.isUp);
     return { v: arr, up: up, real: real };
   }
-  /* 환율 미니 그래프: 전일 종가 → 오늘 흐름 → 지금 시세. 끝점과 색이 옆의 시세·등락률과 같다 */
+  /* 환율·지수 미니 그래프: 전일 종가 → 오늘 흐름 → 지금 시세. 끝점과 색이 옆의 시세·등락률과 같다 */
+  function liveCards() {
+    return (window.zxFxRates || []).concat((window.zxMarketIndices || []).filter(function (c) { return c && IDX_MAP[c.id]; }));
+  }
   function fxLiveSeries(card) {
-    if (!card || card.country !== 'FX' || !card.live) return null;
+    if (!card || !card.live || !(card.country === 'FX' || IDX_MAP[card.id])) return null;
     var now = Number(card.rawPrice), chg = Number(card.rawChange);
     if (!(now > 0) || !isFinite(chg)) return null;
     var prev = now - chg;
@@ -8507,7 +8510,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
   function fxIntraFetch() {
     if (FXI.busy || Date.now() - FXI.at < 5 * 60 * 1000) return;
     if (typeof window.fetchLiveOhlcv !== 'function' || typeof window.mapPool !== 'function') return;
-    var cards = (window.zxFxRates || []).filter(function (c) { return c && c.symbol; });
+    var cards = liveCards().filter(function (c) { return c && c.symbol; });
     if (!cards.length) return;
     FXI.busy = true; FXI.at = Date.now();
     window.mapPool(cards, 2, function (c) {
@@ -8524,8 +8527,9 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       }, function () { return false; });
     }).then(function (res) {
       FXI.busy = false;
-      if ((res || []).indexOf(true) > -1 && MKT.seg === 'fx') {
+      if ((res || []).indexOf(true) > -1 && (MKT.seg === 'fx' || MKT.seg === 'idx')) {
         var fl = $('mktFxList'); if (fl) fl.__zxSig = '';
+        var il = $('mktIndexList'); if (il) il.__zxSig = '';
         try { mktRender(); } catch (e) {}
       }
     }, function () { FXI.busy = false; });
@@ -9220,7 +9224,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
         if (MKT.seg === 'idx') mktRender();
         else if (MKT.seg === 'fx') mktRender();
         sparkFetch();
-        if (MKT.seg === 'fx') fxIntraFetch();
+        if (MKT.seg === 'fx' || MKT.seg === 'idx') fxIntraFetch();
       } catch (e) {}
     }, 2600);
   }
