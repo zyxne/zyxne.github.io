@@ -2752,7 +2752,15 @@ html[data-theme=light] .fxm-chart{background:rgba(15,23,42,.03)}
   border:1px solid var(--lg-border-soft);background:var(--lg-fill-soft);
 }
 .nws-read-sum[hidden]{display:none!important}
-.nws-read-sum-h{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;min-width:0}
+.nws-read-sum-h{
+  display:flex;align-items:center;gap:8px;width:100%;min-width:0;margin:0;padding:0;
+  border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.nws-read-sum-chev{flex:none;width:16px;height:16px;color:var(--text-3);transition:transform 180ms ease}
+.nws-read-sum-h[aria-expanded="true"] .nws-read-sum-chev{transform:rotate(180deg)}
+.nws-read-sum ul[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.nws-read-sum-chev{transition:none}}
 .nws-read-sum-h b{
   flex:none;font-size:12px;font-weight:700;letter-spacing:-.02em;color:var(--text);
 }
@@ -2760,7 +2768,7 @@ html[data-theme=light] .fxm-chart{background:rgba(15,23,42,.03)}
   flex:1 1 auto;min-width:0;font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.nws-read-sum ul{margin:0;padding:0;list-style:none}
+.nws-read-sum ul{margin:8px 0 0;padding:0;list-style:none}
 .nws-read-sum li{
   position:relative;margin:0 0 6px;padding:0 0 0 12px;
   font-size:13px;line-height:1.55;letter-spacing:-.012em;color:var(--body);
@@ -2799,7 +2807,15 @@ html[data-theme=light] .fxm-chart{background:rgba(15,23,42,.03)}
 .nws-read-note[hidden]{display:none!important}
 .nws-read-rel{margin-top:16px;border-top:1px solid var(--lg-divider);padding-top:12px}
 .nws-read-rel[hidden]{display:none!important}
-.nws-read-rel-h{margin:0 0 4px;font-size:11.5px;font-weight:600;letter-spacing:-.01em;color:var(--text-3)}
+.nws-read-rel-h{
+  display:flex;align-items:center;gap:8px;width:100%;min-width:0;margin:0;padding:0;
+  border:0;background:none;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font-family:inherit;font-size:11.5px;font-weight:600;letter-spacing:-.01em;color:var(--text-3);
+}
+.nws-read-rel-h>span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nws-read-rel-h[aria-expanded="true"] .nws-read-sum-chev{transform:rotate(180deg)}
+.nws-read-rel-list{margin-top:4px}
+.nws-read-rel-list[hidden]{display:none}
 .nws-read-rel-item{
   display:block;width:100%;text-align:left;padding:10px 0;margin:0;
   border:0;border-top:1px solid var(--lg-divider);background:transparent;
@@ -3018,8 +3034,8 @@ html.zx-glass-on #zxFreeAdSlotReader .zx-ad-in{
     </div>
     <div class="lg-body nws-read-body">
       <div class="nws-read-sum" id="nwsReadSum" hidden>
-        <div class="nws-read-sum-h"><b>이슈 요약</b><span id="nwsReadSumN"></span></div>
-        <ul id="nwsReadSumList"></ul>
+        <button type="button" class="nws-read-sum-h" id="nwsReadSumBtn" aria-expanded="false" aria-controls="nwsReadSumList"><b>이슈 요약</b><span id="nwsReadSumN"></span><svg class="nws-read-sum-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul id="nwsReadSumList" hidden></ul>
       </div>
       <div class="nws-read-hero" id="nwsReadHero" hidden><img id="nwsReadImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" referrerpolicy="no-referrer" decoding="async"></div>
       <h3 id="nwsReadTitle"></h3>
@@ -9764,7 +9780,7 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (!r || r.lang !== lang) return;
     var nodes = doc.querySelectorAll('[data-ntr="' + k + '"]');
     Array.prototype.forEach.call(nodes, function (a) {
-      var t = a.querySelector('.nws-ttl, .nws-rank-t');
+      var t = a.querySelector('.nws-ttl, .nws-rank-t, .nws-read-rel-t');
       var s = a.querySelector('.nws-sum');
       if (t && r.tt) {
         var nt = t.classList.contains('nws-rank-t') ? issueTitle(r.tt) : cleanTitle(r.tt);
@@ -10589,9 +10605,24 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     sumPump();
     return c;
   }
+  /* 이슈 요약은 접힌 채로 열고, 머리를 누르면 펼친다. 다른 이슈를 열면 다시 접는다 */
+  function sumFold(open) {
+    var btn = $('nwsReadSumBtn'), host = $('nwsReadSumList');
+    if (!btn || !host) return;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    host.hidden = !open;
+  }
+  (function () {
+    var btn = $('nwsReadSumBtn');
+    if (btn) btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      sumFold(btn.getAttribute('aria-expanded') !== 'true');
+    });
+  })();
   function sumRender(it, c) {
     var box = $('nwsReadSum'), host = $('nwsReadSumList'), nEl = $('nwsReadSumN');
     if (!box || !host) return;
+    if (box._sumKey !== it.l) { box._sumKey = it.l; sumFold(false); }
     var lines = (c && c.lines) || [];
     if (!lines.length) { box.hidden = true; host.textContent = ''; return; }
     host.textContent = '';
@@ -10663,18 +10694,36 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
       if (arts.length) {
         var hd = L('관련 기사 ' + (it.count || arts.length + 1) + '건', (it.count || arts.length + 1) + ' related stories');
         if (it.kr || it.gl) hd += L(' · 한국 ' + (it.kr || 0) + ' · 해외 ' + (it.gl || 0), ' · KR ' + (it.kr || 0) + ' · Global ' + (it.gl || 0));
-        rel.appendChild(el('p', 'nws-read-rel-h', hd));
+        /* 관련 기사는 접힌 채로 열고, 머리를 누르면 펼친다 */
+        var hb = el('button', 'nws-read-rel-h');
+        hb.type = 'button';
+        hb.setAttribute('aria-expanded', READ.relOpen ? 'true' : 'false');
+        hb.appendChild(el('span', null, hd));
+        hb.insertAdjacentHTML('beforeend', '<svg class="nws-read-sum-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+        var lst = el('div', 'nws-read-rel-list');
+        lst.hidden = !READ.relOpen;
+        hb.addEventListener('click', function (e) {
+          e.stopPropagation();
+          READ.relOpen = !READ.relOpen;
+          hb.setAttribute('aria-expanded', READ.relOpen ? 'true' : 'false');
+          lst.hidden = !READ.relOpen;
+        });
+        rel.appendChild(hb);
+        rel.appendChild(lst);
         arts.forEach(function (x) {
           var b = el('button', 'nws-read-rel-item');
           b.type = 'button';
-          b.appendChild(el('span', 'nws-read-rel-t', cleanTitle(x.t)));
+          b.setAttribute('data-ntr', trKeyOf(x.l));
+          var xt = ntrTitleNow(x);
+          b.appendChild(el('span', 'nws-read-rel-t', cleanTitle(xt)));
           var m = el('span', 'nws-read-rel-m');
           m.appendChild(el('span', null, x.src || x.a || 'Google News'));
           var rl = relTime(x.p);
           if (rl) { m.appendChild(el('span', 'dot')); m.appendChild(el('span', null, rl)); }
           b.appendChild(m);
           b.addEventListener('click', function () { openReader(x); });
-          rel.appendChild(b);
+          lst.appendChild(b);
+          if (ntrRec(x).done) window.setTimeout(function () { newsPaintTr(x); }, 0);
         });
         rel.hidden = false;
       } else rel.hidden = true;
@@ -10687,6 +10736,9 @@ window.zxOpenAlerts=function(){if(f()){var t=v("zxAlertModal");if(t){try{var e=v
     if (!p.m) return;
     window.__zxLastRead = it;
     READ.item = it;
+    var sumBox = $('nwsReadSum');
+    if (sumBox) sumBox._sumKey = null;            /* 열 때마다 이슈 요약·관련 기사는 접힌 상태로 */
+    READ.relOpen = false;
     READ.seq++;
     READ.img = '';
     READ.paras = [];
